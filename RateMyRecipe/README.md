@@ -2,7 +2,7 @@
 ### Datenklasse 
 - B1: Furkan 
 ### Speichern und Laden 
-- B2: Oliver "Speichern und Laden"
+- B2: Oliver 
 ### Programstart und Menü
 - B3: Am Schluss gemeinsam Releasen 
 - B4: Furkan 
