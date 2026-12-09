@@ -4,7 +4,8 @@
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("Hello, World!");
+            CsvReader reader = new CsvReader("recipe");
+            reader.Read();
         }
     }
 }
