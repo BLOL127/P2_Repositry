@@ -1,0 +1,31 @@
+﻿recipe_id;title;cooking_time;serving_size
+1;Chocolate Cake;30;8
+2;Pancakes;15;4
+3;Blueberry Muffins;20;12
+4;Banana Bread;45;10
+5;Caprese Salad;0;4
+6;Vegetable Lasagna;45;6
+7;Chicken Parmesan;40;4
+8;Beef Tacos;20;4
+9;Greek Salad;15;4
+10;Spinach and Feta Stuffed Chicken;30;4
+11;Pulled Pork Sandwiches;360;4
+12;Mushroom Risotto;30;4
+13;Lemon Garlic Roast Chicken;60;4
+14;Chocolate Chip Cookies;20;24
+15;Classic Margherita Pizza;15;4
+16;Grilled Chicken;20;4
+17;Spaghetti Carbonara;20;4
+18;Beef Stir Fry;15;4
+19;Vegetable Curry;30;4
+20;Shrimp Scampi;15;4
+21;Vegetable Stir-Fry;20;4
+22;Quinoa Salad;25;4
+23;Teriyaki Salmon;15;4
+24;Cauliflower Fried Rice;20;4
+25;Black Bean Tacos;20;4
+26;Butternut Squash Soup;30;4
+27;Lentil Curry;40;4
+28;Avocado Toast;10;2
+29;Caprese Sandwich;10;2
+30;Shakshuka;25;2

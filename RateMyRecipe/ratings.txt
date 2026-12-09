@@ -1,0 +1,22 @@
+﻿id;recipe_id;user_id;quality;difficulty;review;own_cooking_time;changed_at_utc
+3eabedcb-baa8-4dd4-88bd-64072bcfbe01;1;2;1;5;Delicious! Best chocolate cake ever.;35;2024-03-03T18:56:57Z
+451b4cf3-6123-4df7-b656-af7229d4beef;2;2;1;1;These pancakes are amazing! Fluffy and delicious.;;2024-04-21T18:59:45Z
+b02b61c4-a3d7-4628-ace6-6fa2fd5166e6;2;2;5;3;Disappointing pancakes. They were too dry and lacked flavor.;12;2024-01-09T15:21:50Z
+5304317f-af42-412f-b838-b3268e944239;3;3;1;4;These muffins are amazing! Perfect texture and sweetness.;;2024-02-08T00:01:14Z
+0e51f30d-c6a7-4e39-84b0-32ccd7c524a5;4;4;2;4;Delicious banana bread recipe! Moist and flavorful.;20;2024-04-26T21:13:12Z
+ce177b4e-0837-48a3-9261-a7ab3aa2e4f9;5;5;1;5;Simple yet delicious salad. Love the combination of flavors.;;2024-02-17T21:10:43Z
+10f1bc81-448a-4a9e-a6b2-bc5b50c187fc;6;5;5;4;My kids did not like it.;55;2024-01-20T16:26:32Z
+9132b63e-f162-47e4-a9c3-49e03602f8ac;17;12;2;4;Classic carbonara recipe! Simple and delicious.;;2024-03-14T15:45:32Z
+366eb16f-508e-4ad7-b7c9-3acfe059a0ee;18;13;1;2;Amazing stir-fry! The beef is tender and flavorful.;;2024-03-31T14:40:11Z
+e27a984d-6548-41d0-bfcd-9eb1a7cad415;19;14;2;3;Delicious vegetable curry! Love the combination of spices.;;2024-01-13T04:44:39Z
+24933b83-7577-40a9-a491-f0b2ea1fca65;20;15;1;2;Fantastic shrimp scampi! Perfectly cooked shrimp with a delicious garlic butter sauce.;25;2024-02-24T19:41:46Z
+beb79919-3f22-4af8-a3be-d01d43cf2fde;7;2;1;1;Fantastic chicken parmesan! The chicken is tender and the marinara sauce is flavorful.;;2024-03-22T23:20:13Z
+bf3c4c06-4343-48bc-89fa-6a688fb5d27b;8;3;4;2;Disappointing beef tacos. The meat was dry and lacked flavor.;;2024-02-05T17:51:32Z
+956269f0-e5d7-4875-adad-d6c795a76d79;9;4;1;1;Amazing Greek salad! Love the combination of flavors.;40;2024-03-19T03:03:36Z
+ff50bde4-3825-47b8-9cab-cc97663f1c97;10;5;3;3;Spinach and feta stuffed chicken was okay, but a bit bland.;;2024-01-17T20:16:09Z
+7e570ddf-8270-40a8-a369-b584ff5e9ff0;11;6;1;4;Incredible pulled pork sandwiches! The pork is so tender and flavorful.;;2024-02-09T07:38:12Z
+dc713d96-0c0f-4195-817a-f08a1745d6d8;12;7;4;4;Mushroom risotto was a letdown. It was too mushy and lacked flavor.;;2024-03-22T03:08:14Z
+28f49481-a0a0-4dc4-a720-9bdf1c11f735;13;8;2;2;Perfect lemon garlic roast chicken! The flavors are amazing.;;2024-02-25T13:10:27Z
+98ae4334-6c12-4ce8-ae34-0454cac5b68c;14;9;5;4;Chocolate chip cookies were burnt and tasted terrible.;;2024-04-26T21:49:04Z
+988c24c9-61b1-4d22-a280-1c4510435a10;15;10;1;4;Fantastic classic margherita pizza! The crust is perfect and the flavors are delicious.;;2024-01-08T17:14:50Z
+405cacec-8774-49a9-b7d2-1e02ff01cf99;7;2;4;4;Chicken parmesan was dry and lacked flavor.;30;2024-01-01T02
