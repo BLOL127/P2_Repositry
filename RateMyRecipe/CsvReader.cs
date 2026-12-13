@@ -3,44 +3,41 @@ using System.IO;
 using System.Reflection.Metadata;
 namespace RateMyRecipe
 {
-	public class CsvReader
+	public static class CsvReader
 	{
-		private string _path;
-		public string Path
+		public static void ReadRecipes()
 		{
-			get => _path;
-			private set
-			{
-				if (string.IsNullOrEmpty(value))
-					throw new ArgumentException("Der Pfad kann nicht leer sein!");
-				else
-					_path = value;
-			}
-		}
-		public CsvReader(string txtName)
-		{
-			switch (txtName)
-			{
-				case "recipe":
-					Path = $"C:\\Users\\BLOL\\source\\repos\\BLOL127\\P2_Repositry\\RateMyRecipe\\recipes.txt";
-					break;
+			string path = Path.Combine(AppContext.BaseDirectory, ".." , "..", "..", "recipes.txt");
 
-			}
-        }
-
-		public void Read()
-		{
-			StreamReader sr = new StreamReader(Path);
+            StreamReader sr = new StreamReader(path);
 			int counter = 0;
-
-			using (sr)
+            using (sr)
 			{
-				while(sr.Peek() >= 0)
+				while(!sr.EndOfStream)
 				{
 					counter++;
-                    Console.WriteLine($"{counter}. Zeile");
+                    Console.WriteLine($"{counter}. Zeile: {sr.ReadLine()}");
 				}
 			}
 		}
-	}
+
+        public static void ReadRating()
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "ratings.txt");
+
+            StreamReader sr = new StreamReader(path);
+            int counter = 0;
+            using (sr)
+            {
+                while (!sr.EndOfStream)
+                {
+                    counter++;
+                    Console.WriteLine($"{counter}. Zeile: {sr.ReadLine()}");
+                }
+            }
+
+        }
+    }
+
+
 }
