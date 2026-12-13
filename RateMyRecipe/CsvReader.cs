@@ -5,11 +5,12 @@ namespace RateMyRecipe
 {
 	public static class CsvReader
 	{
-		public static void ReadRecipes()
+        private static readonly string RecipePath = Path.Combine(AppContext.BaseDirectory, ".." , "..", "..", "recipes.txt");
+        private static readonly string RatingsPath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "ratings.txt");
+        public static void ReadRecipes()
 		{
-			string path = Path.Combine(AppContext.BaseDirectory, ".." , "..", "..", "recipes.txt");
 
-            StreamReader sr = new StreamReader(path);
+            StreamReader sr = new StreamReader(RecipePath);
 			int counter = 0;
             using (sr)
 			{
@@ -21,11 +22,9 @@ namespace RateMyRecipe
 			}
 		}
 
-        public static void ReadRating()
+        public static void ReadRatings()
         {
-            string path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "ratings.txt");
-
-            StreamReader sr = new StreamReader(path);
+            StreamReader sr = new StreamReader(RatingsPath);
             int counter = 0;
             using (sr)
             {
@@ -36,6 +35,21 @@ namespace RateMyRecipe
                 }
             }
 
+        }
+
+        public static void WriteRatings(List<string> ratingList)  // TODO: String in Ratings umwandeln, sobald die Klasse existiert
+        {
+
+            StreamWriter sw = new StreamWriter(RatingsPath);
+
+            using (sw)
+            {
+                foreach(var rating in ratingList)
+                {
+                    sw.WriteLine(rating);
+                }
+            }
+            
         }
     }
 
