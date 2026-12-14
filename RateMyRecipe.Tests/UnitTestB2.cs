@@ -7,9 +7,9 @@ public class FileTests
     [Fact]
     public void RecipeReadTest()
     {
-        RecipleFile.recipeList.Clear();
+        RecipeFile.recipeList.Clear();
 
-        RecipleFile.Read();
+        RecipeFile.Read();
 
         List<Recipe> expected = new List<Recipe>
         {
@@ -45,24 +45,24 @@ public class FileTests
             new Recipe(30, "Shakshuka", 25, 2)
         };
 
-        Assert.Equal(expected.Count, RecipleFile.recipeList.Count);
+        Assert.Equal(expected.Count, RecipeFile.recipeList.Count);
 
         for (int i = 0; i < expected.Count; i++)
         {
-            Assert.Equal(expected[i].RecipeId, RecipleFile.recipeList[i].RecipeId);
-            Assert.Equal(expected[i].Title, RecipleFile.recipeList[i].Title);
-            Assert.Equal(expected[i].CookingTime, RecipleFile.recipeList[i].CookingTime);
-            Assert.Equal(expected[i].ServingSize, RecipleFile.recipeList[i].ServingSize);
+            Assert.Equal(expected[i].RecipeId, RecipeFile.recipeList[i].RecipeId);
+            Assert.Equal(expected[i].Title, RecipeFile.recipeList[i].Title);
+            Assert.Equal(expected[i].CookingTime, RecipeFile.recipeList[i].CookingTime);
+            Assert.Equal(expected[i].ServingSize, RecipeFile.recipeList[i].ServingSize);
         }
     }
 
     [Fact]
     public void RatingsReadTest()
     {
-        RecipleFile.recipeList.Clear();
+        RecipeFile.recipeList.Clear();
         RatingsFile.ratingList.Clear();
 
-        RecipleFile.Read();
+        RecipeFile.Read();
         RatingsFile.Read();
 
         List<Rating> expected = new List<Rating>
@@ -100,5 +100,35 @@ public class FileTests
             Assert.Equal(expected[i].Review, RatingsFile.ratingList[i].Review);
             Assert.Equal(expected[i].CookingTime, RatingsFile.ratingList[i].CookingTime);
         }
+    }
+
+    [Theory]
+    [InlineData(1, 2, 1, 5, "Delicious!", 35)]
+    [InlineData(2, 3, 2, 4, "Very good!", null)]
+    [InlineData(3, 4, 5, 1, "Not good!", 20)]
+    [InlineData(4, 5, 3, 3, "Average!", null)]
+    [InlineData(5, 6, 4, 2, "Could be better!", 60)]
+    public void ToCsvLineTest(
+    int recipeId,
+    int userId,
+    int quality,
+    int difficulty,
+    string review,
+    int? cookingTime)
+    {
+        Rating rating = new Rating(
+            recipeId,
+            userId,
+            new SchoolGrade(quality),
+            new SchoolGrade(difficulty),
+            review,
+            cookingTime
+        );
+
+        string expected = $"{rating.Id};{recipeId};{userId}; {quality}; {difficulty};{review};{cookingTime}";
+
+        string actual = RatingsFile.ToCsvLine(rating);
+
+        Assert.Equal(expected, actual);
     }
 }
