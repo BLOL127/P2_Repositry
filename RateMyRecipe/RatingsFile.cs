@@ -9,12 +9,15 @@ namespace RateMyRecipe
     public class RatingsFile
     {
         private static readonly string _path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "ratings.txt");
+        private static readonly string CsvFormat = "id;recipe_id;user_id;quality;difficulty;review;own_cooking_time;changed_at_utc";
 
-        public static List<Rating> ratingList = new List<Rating>();
+        public static List<Rating> RatingList = new List<Rating>();
         public static void Read()
         {
             if (!File.Exists(_path))
                 throw new FileNotFoundException($"{_path} was not found!");
+
+            RatingList.Clear();
 
             StreamReader sr = new StreamReader(_path);
             int counter = 0;
@@ -48,10 +51,22 @@ namespace RateMyRecipe
 
             using (sw)
             {
-                foreach (var rating in ratingList)
+                sw.WriteLine(CsvFormat);
+
+                foreach (var rating in RatingList)
                 {
                     sw.WriteLine(ToCsvLine(rating));
                 }
+            }
+        }
+
+        public static void ListAllRatings()
+        {
+            Read();
+
+            foreach(var rating in RatingList)
+            {
+                Console.WriteLine($"UserID: {rating.UserId}\nRezept: {rating.RecipeId}\nBewertung: {rating.Quality}\nKommentar: {rating.Review}\n=====");
             }
         }
 
@@ -82,7 +97,7 @@ namespace RateMyRecipe
 
             review = properties[5];
 
-            ratingList.Add(new Rating(recipeId, userId, new SchoolGrade(quality), new SchoolGrade(difficulty), review, cookingTime));
+            RatingList.Add(new Rating(recipeId, userId, new SchoolGrade(quality), new SchoolGrade(difficulty), review, cookingTime));
             return true;
         }
 

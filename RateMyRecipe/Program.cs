@@ -13,6 +13,9 @@
                 Console.WriteLine();
                 Console.WriteLine("===== RateMyRecipe =====");
                 Console.WriteLine("1 - Bewertungen anzeigen");
+                Console.WriteLine("2 - Rezepte anzeigen");
+                Console.WriteLine("3 - Rezept bearbeiten");
+                Console.WriteLine("4 - Rezept hinzufügen");
                 Console.WriteLine("0 - Beenden");
                 Console.Write("Auswahl: ");
 
@@ -22,7 +25,21 @@
                 {
                     case "1":
                         Console.WriteLine("===== Meine Bewertungen =====");
-                        RatingsFile.Read();
+                        RatingsFile.ListAllRatings();
+                        break;
+
+                    case "2":
+                        Console.WriteLine("===== Rezepte =====");
+                        RecipeFile.ListAllRecipes();
+                        break;
+
+                    case "3":
+                        RecipeFile.EditRecipe();
+                        break;
+
+                    case "4":
+                        RecipeFile.Read();
+                        RecipeFile.AddNewRecipe();
                         break;
 
                     case "0":

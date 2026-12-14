@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Threading.Channels;
 
 namespace RateMyRecipe
 {
@@ -8,11 +9,14 @@ namespace RateMyRecipe
     {
         private static readonly string _path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "recipes.txt");
         public static List<Recipe> RecipeList = new List<Recipe>();
+        private static readonly string CsvFormat = "recipe_id;title;cooking_time;serving_size";
 
         public static void Read()
         {
             if (!File.Exists(_path))
                 throw new FileNotFoundException($"{_path} was not found!");
+
+            RecipeList.Clear();
 
             StreamReader sr = new StreamReader(_path);
             int counter = 0;
@@ -37,7 +41,7 @@ namespace RateMyRecipe
             }
         }
 
-        public static void Write(List<Recipe> list)
+        public static void Write()
         {
             if (!File.Exists(_path))
                 throw new FileNotFoundException($"{_path} was not found!");
@@ -46,9 +50,11 @@ namespace RateMyRecipe
 
             using (sw)
             {
-                foreach (var item in list)
+                sw.WriteLine(CsvFormat);
+
+                foreach (var recipe in RecipeList)
                 {
-                    sw.WriteLine(item);
+                    sw.WriteLine(ToCsvLine(recipe));
                 }
             }
 
@@ -73,8 +79,22 @@ namespace RateMyRecipe
             }
         }
 
-        public static void EditRecipe(int id)
+        public static void EditRecipe()
         {
+            int id;
+            bool validInput;
+
+            Console.Write("Bitte geben Sie die ID des Rezepts ein: ");
+            do
+            {
+                validInput = int.TryParse(Console.ReadLine()!, out id);
+
+                if (!validInput)
+                    Console.WriteLine("Bitte geben Sie eine Zahl ein, die größer als 0 ist.");
+
+            } while (!validInput && id < 0);
+
+
             if (!ContainsId(id))
                 return;
 
@@ -92,7 +112,8 @@ namespace RateMyRecipe
                 userInput = Console.ReadLine()!;
                 if (string.IsNullOrWhiteSpace(userInput))
                     break;
-            } while (!int.TryParse(userInput, out newCookingTime) || newCookingTime > 0);
+
+            } while (!int.TryParse(userInput, out newCookingTime) && newCookingTime > 0);
 
             Console.WriteLine("Bitte geben Sie die neue Portionsgröße ein. Bei leerer Eingabe bleibt die Portionsgröße gleich.");
             do
@@ -100,14 +121,15 @@ namespace RateMyRecipe
                 userInput = Console.ReadLine()!;
                 if (string.IsNullOrWhiteSpace(userInput))
                     break;
-            } while (!int.TryParse(userInput, out newServingSize) || newServingSize > 0);
+
+            } while (!int.TryParse(userInput, out newServingSize) && newServingSize > 0);
 
             foreach (var recipe in RecipeList)
             {
                 if (id == recipe.RecipeId)
                 {
                     if (!string.IsNullOrWhiteSpace(newTitle))
-                        recipe.Title = userInput;
+                        recipe.Title = newTitle;
                     if(newCookingTime != 0)
                         recipe.CookingTime = newCookingTime;
                     if (newServingSize != 0)
@@ -116,6 +138,57 @@ namespace RateMyRecipe
                     break;
                 }
             }
+        }
+
+        public static void AddNewRecipe() 
+        {
+            string title;
+            int cookingTime;
+            int servingSize;
+            bool validInput = false;
+
+            Console.Write("Bitte geben Sie den Titel Ihres Rezepts ein: ");
+            do
+            {
+                title = Console.ReadLine()!.Trim();
+                validInput = !string.IsNullOrWhiteSpace(title);
+
+                if(!validInput)
+                    Console.WriteLine("Ein Titel muss eingegeben werden.");
+
+            } while (!validInput);
+
+            Console.Write("Bitte geben Sie die Kochzeit ein: ");
+            do
+            {
+                validInput = int.TryParse(Console.ReadLine()!, out cookingTime);
+
+                if(!validInput)
+                    Console.WriteLine("Bitte geben Sie eine Zahl ein, die größer als 0 ist.");
+
+            } while (!validInput && cookingTime < 0);
+
+            Console.Write("Bitte geben Sie die Portionsgröße ein: ");
+            do
+            {
+                validInput = int.TryParse(Console.ReadLine()!, out servingSize);
+
+                if (!validInput)
+                    Console.WriteLine("Bitte geben Sie eine Zahl ein, die größer als 0 ist.");
+
+            } while (!validInput && servingSize < 0);
+
+
+            RecipeList.Add(new Recipe(RecipeList.Count + 1, title, cookingTime, servingSize));
+
+            Write();
+        }
+
+        public static string ToCsvLine(Recipe recipe)
+        {
+            string csvLine = $"{recipe.RecipeId};{recipe.Title};{recipe.CookingTime};{recipe.ServingSize}";
+
+            return csvLine;
         }
 
         private static bool CanConvertToRecipe(string stringToConvert)

@@ -21,7 +21,8 @@ namespace RateMyRecipe
 
         public override string Describe()
         {
-            return $"Rezept: {Title} (ID: {RecipeId})\n" +
+            return $"=====\n" + 
+                   $"Rezept: {Title} (ID: {RecipeId})\n" +
                    $"Zubereitungszeit: {CookingTime} Minuten\n" +
                    $"Portionen: {ServingSize}";
         }
