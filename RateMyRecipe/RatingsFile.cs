@@ -35,8 +35,6 @@ namespace RateMyRecipe
                         Console.ResetColor();
                         continue;
                     }
-
-                    Console.WriteLine($"Zeile: {line}");
                 }
             }
         }
@@ -55,7 +53,6 @@ namespace RateMyRecipe
                     sw.WriteLine(item);
                 }
             }
-
         }
 
         private static bool CanConvertRating(string stringToConvert)
@@ -65,7 +62,7 @@ namespace RateMyRecipe
             if(properties.Length != 8)
                 return false;
 
-            if(!CheckValid(properties))
+            if(!CheckIfValid(properties))
                 return false;
 
             Guid id = Guid.Parse(properties[0]);
@@ -77,7 +74,7 @@ namespace RateMyRecipe
             int? cookingTime = null;
             DateTimeOffset changedAtUtc = DateTimeOffset.Parse(properties[7]);
 
-            if (!RecipleFile.ContainsId(recipeId))
+            if (!RecipeFile.ContainsId(recipeId))
                 return false;
 
             if (int.TryParse(properties[6], out int time))
@@ -88,21 +85,14 @@ namespace RateMyRecipe
             ratingList.Add(new Rating(recipeId, userId, new SchoolGrade(quality), new SchoolGrade(difficulty), review, cookingTime));
             return true;
         }
-        public static void test()
-        {
-            foreach (var rating in ratingList)
-            {
-                Console.WriteLine(rating.Describe());
-            }
-        }
 
-        private static bool CheckValid(string[] properties)
+        private static bool CheckIfValid(string[] properties)
         {
             bool isValid = true;
 
             if (!Guid.TryParse(properties[0], out Guid id))
                 isValid = false;
-            if (!int.TryParse(properties[1], out int idk))
+            if (!int.TryParse(properties[1], out int recipeId))
                 isValid = false;
             if (!int.TryParse(properties[2], out int userId))
                 isValid = false;
@@ -116,6 +106,13 @@ namespace RateMyRecipe
                 isValid = false;
 
             return isValid;
+        }
+
+        public static string ToCsvLine(Rating rating)
+        {
+            string csvLine = $"{rating.Id};{rating.RecipeId};{rating.UserId}; {rating.Quality.Value}; {rating.Difficulty.Value};{rating.Review};{rating.CookingTime}";
+
+            return csvLine;
         }
     }
 }

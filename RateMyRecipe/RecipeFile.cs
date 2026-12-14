@@ -4,7 +4,7 @@ using System.Text;
 
 namespace RateMyRecipe
 {
-    public static  class RecipleFile
+    public static  class RecipeFile
     {
         private static readonly string _path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "recipes.txt");
         public static List<Recipe> recipeList = new List<Recipe>();
@@ -54,33 +54,9 @@ namespace RateMyRecipe
 
         }
 
-        private static bool CanConvertToRecipe(string stringToConvert)
-        {
-            string[] properties = stringToConvert.Split(";");
-            int id;
-            string title;
-            int cookingTime;
-            int servingSize;
-
-            if (properties.Length != 4)
-                return false;
-
-            if (!int.TryParse(properties[0], out id) || string.IsNullOrWhiteSpace(properties[1]) || !int.TryParse(properties[2], out cookingTime) || !int.TryParse(properties[3], out servingSize))
-                return false;
-
-            if (ContainsId(id))
-                return false;
-
-            title = properties[1];
-
-            recipeList.Add(new Recipe(id, title, cookingTime, servingSize));
-
-            return true;
-        }
-
         public static bool ContainsId(int id)
         {
-            foreach(var recipe in recipeList)
+            foreach (var recipe in recipeList)
             {
                 if (id == recipe.RecipeId)
                     return true;
@@ -89,12 +65,42 @@ namespace RateMyRecipe
             return false;
         }
 
-        public static void test()
+        private static bool CanConvertToRecipe(string stringToConvert)
         {
-            foreach(var recipe in recipeList)
-            {
-                Console.WriteLine(recipe.Describe());
-            }
+            string[] properties = stringToConvert.Split(";");
+
+            if (properties.Length != 4)
+                return false;
+
+            if (!CheckIfValid(properties))
+                return false;
+
+            int id = int.Parse(properties[0]);
+            string title = properties[1];
+            int cookingTime = int.Parse(properties[2]);
+            int servingSize = int.Parse(properties[3]);
+
+            if (ContainsId(id))
+                return false;
+
+            recipeList.Add(new Recipe(id, title, cookingTime, servingSize));
+
+            return true;
+        }
+
+        private static bool CheckIfValid(string[] properties)
+        {
+            bool isValid = true;
+            if (!int.TryParse(properties[0], out int id))
+                isValid = false;
+            if (string.IsNullOrWhiteSpace(properties[1]))
+                isValid = false;
+            if (!int.TryParse(properties[2], out int cookingTime))
+                isValid = false;
+            if (!int.TryParse(properties[3], out int servingSize))
+                isValid = false;
+
+            return isValid;
         }
     }
 }
