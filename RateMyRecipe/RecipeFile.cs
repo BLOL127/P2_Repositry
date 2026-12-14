@@ -138,6 +138,8 @@ namespace RateMyRecipe
                     break;
                 }
             }
+
+            Write();
         }
 
         public static void AddNewRecipe() 
