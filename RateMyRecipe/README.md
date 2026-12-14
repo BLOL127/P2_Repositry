@@ -42,6 +42,8 @@
 ### Programstart und Menü
 - B3: Am Schluss gemeinsam Releasen 
 - B4: Furkan 
+
+     Status: in Bearbeitung 
 ### Bewertungen Verwalten
 - B5: Oliver 
 - B6: Oliver
