@@ -37,7 +37,7 @@ namespace RateMyRecipe
             }
         }
 
-        public static void Write(List<string> list)
+        public static void Write(List<Recipe> list)
         {
             if (!File.Exists(_path))
                 throw new FileNotFoundException($"{_path} was not found!");
@@ -78,16 +78,42 @@ namespace RateMyRecipe
             if (!ContainsId(id))
                 return;
 
+            string userInput;
             string newTitle;
+            int newCookingTime = 0;
+            int newServingSize = 0;
 
             Console.WriteLine("Bitte geben Sie den neuen Titel des Rezepts ein. Bei leerer Eingabe bleibt der Titel gleich.");
             newTitle = Console.ReadLine()!;
 
-            if (!string.IsNullOrWhiteSpace(newTitle))
+            Console.WriteLine("Bitte geben Sie die neue Kochzeit ein. Bei leerer Eingabe bleibt die Kochzeit gleich.");
+            do
             {
-                foreach(var recipe in RecipeList)
+                userInput = Console.ReadLine()!;
+                if (string.IsNullOrWhiteSpace(userInput))
+                    break;
+            } while (!int.TryParse(userInput, out newCookingTime) || newCookingTime > 0);
+
+            Console.WriteLine("Bitte geben Sie die neue Portionsgröße ein. Bei leerer Eingabe bleibt die Portionsgröße gleich.");
+            do
+            {
+                userInput = Console.ReadLine()!;
+                if (string.IsNullOrWhiteSpace(userInput))
+                    break;
+            } while (!int.TryParse(userInput, out newServingSize) || newServingSize > 0);
+
+            foreach (var recipe in RecipeList)
+            {
+                if (id == recipe.RecipeId)
                 {
-                    if(id == recipe.RecipeId)
+                    if (!string.IsNullOrWhiteSpace(newTitle))
+                        recipe.Title = userInput;
+                    if(newCookingTime != 0)
+                        recipe.CookingTime = newCookingTime;
+                    if (newServingSize != 0)
+                        recipe.ServingSize = newServingSize;
+
+                    break;
                 }
             }
         }
