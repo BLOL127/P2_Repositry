@@ -1,7 +1,9 @@
 ﻿## Aufgaben Verteilung für das Projekt "Rate My Recipe"
 ### Datenklasse 
 - B1: Furkan 
-	Status: Abgeschlossen		
+
+	Status: Abgeschlossen
+		
   Implementierte Klassen:
 
          Entity: Abstrakte Basisklasse mit einer eindeutigen GUID und einem UTC-Zeitstempel für die letzte Änderung.
@@ -15,8 +17,10 @@
 	 Unit Tests:
 
 	     Alle vier Datenklassen werden in der Testklasse UnitTestB1 getestet.
-					     Folgende Bereiche werden überprüft:
-         Gültige und ungültige Schulnoten.
+				
+	     Folgende Bereiche werden überprüft:
+
+         Gültige und ungültige Schulnoten.
 
 	     Textuelle Beschreibung und String-Konvertierung der Schulnoten.
 
