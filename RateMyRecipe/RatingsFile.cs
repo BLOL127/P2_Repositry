@@ -108,14 +108,11 @@ namespace RateMyRecipe
             return isValid;
         }
 
-        private static string ToCsvLine(Rating rating)
+        public static string ToCsvLine(Rating rating)
         {
-            string csvLine;
+            string csvLine = $"{rating.Id};{rating.RecipeId};{rating.UserId}; {rating.Quality.Value}; {rating.Difficulty.Value};{rating.Review};{rating.CookingTime}";
 
-            foreach(var element in rating)
-            {
-                Console.WriteLine(element);
-            }
+            return csvLine;
         }
     }
 }
