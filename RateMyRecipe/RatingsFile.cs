@@ -184,7 +184,7 @@ namespace RateMyRecipe
             int difficulty = int.Parse(properties[4]);
             string review = properties[5];
             int? cookingTime = null;
-            DateTimeOffset changedAtUtc = DateTimeOffset.Parse(properties[7]);
+            DateTime changedAtUtc = DateTime.Parse(properties[7]);
 
             if (!RecipeFile.ContainsId(recipeId))
                 return false;
