@@ -4,10 +4,9 @@
     {
         static void Main(string[] args)
         {
-            RecipleFile.Read();
+            RecipeFile.Read();
 
             RatingsFile.Read();
-            RatingsFile.test();
         }
     }
 }

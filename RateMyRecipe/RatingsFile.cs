@@ -74,7 +74,7 @@ namespace RateMyRecipe
             int? cookingTime = null;
             DateTimeOffset changedAtUtc = DateTimeOffset.Parse(properties[7]);
 
-            if (!RecipleFile.ContainsId(recipeId))
+            if (!RecipeFile.ContainsId(recipeId))
                 return false;
 
             if (int.TryParse(properties[6], out int time))
