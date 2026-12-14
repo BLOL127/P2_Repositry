@@ -4,7 +4,7 @@ using System.Text;
 
 namespace RateMyRecipe
 {
-    readonly struct SchoolGrade
+    public readonly struct SchoolGrade
     {
         public int Value { get; }
         public SchoolGrade(int value)

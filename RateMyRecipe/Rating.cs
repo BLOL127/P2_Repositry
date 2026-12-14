@@ -3,10 +3,9 @@ using System.Collections.Generic;
 using System.Text;
 
 namespace RateMyRecipe
-{
-    internal class Rating : Entity
-    {
-        //public Guid Id { get; private set; }
+{    public class Rating : Entity
+     {
+        public Guid Id { get; private set; }
         public int RecipeId { get; private set; }
         public int UserId { get; private set; }
         public SchoolGrade Quality { get; private set; }

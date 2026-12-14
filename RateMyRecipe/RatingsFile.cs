@@ -1,69 +1,45 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.Metrics;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace RateMyRecipe
 {
     public class RatingsFile
     {
-        private static readonly string _path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "RateMyRecipe", "ratings.txt"));
+        private static readonly string _path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "ratings.txt");
+
+        public static List<Rating> ratingList = new List<Rating>();
         public static void Read()
         {
             if (!File.Exists(_path))
                 throw new FileNotFoundException($"{_path} was not found!");
 
+            StreamReader sr = new StreamReader(_path);
+            int counter = 0;
 
-            using (StreamReader sr = new StreamReader(_path))
+            using (sr)
             {
-                sr.ReadLine(); // Kopfzeile überspringen
-
-                bool found = false;
+                sr.ReadLine();
 
                 while (!sr.EndOfStream)
                 {
-                    string line = sr.ReadLine() ?? "";
-                    string[] parts = line.Split(';');
+                    counter++;
+                    string line = sr.ReadLine()!;
 
-                    if (parts.Length < 8)
+                    if (!CanConvertRating(line))
+                    {
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.WriteLine($"{counter}. Zeile war ungültig; Übersprungen.");
+                        Console.ResetColor();
                         continue;
-
-                    found = true;
-
-
-
-                    Console.WriteLine();
-
-                    int recipeId = int.Parse(parts[1]);
-                    Recipe? recipe = RecipleFile.FindById(recipeId);
-
-                    if (recipe != null)
-                    {
-                        Console.WriteLine(recipe.Describe());
                     }
-                    else
-                    {
-                        Console.WriteLine($"Rezept mit ID {recipeId} nicht gefunden.");
-                    }
-
-                    Console.WriteLine($"User-ID: {parts[2]}");
-                    Console.WriteLine($"Bewertung: {parts[5]}");
-                    Console.WriteLine($"Qualität: {parts[3]}");
-                    Console.WriteLine($"Schwierigkeit: {parts[4]}");
-
-                    if (parts[6] != "")
-                        Console.WriteLine($"Zubereitungszeit: {parts[6]} Minuten");
-                    else
-                        Console.WriteLine("Zubereitungszeit: Nicht angegeben");
-
-                    Console.WriteLine("--------------------------------");
                 }
-
-                if (!found)
-                    Console.WriteLine("Keine Bewertungen vorhanden.");
             }
         }
 
-        public static void Write(List<string> list)
+        public static void Write()
         {
             if (!File.Exists(_path))
                 throw new FileNotFoundException($"{_path} was not found!");
@@ -72,12 +48,71 @@ namespace RateMyRecipe
 
             using (sw)
             {
-                foreach (var item in list)
+                foreach (var rating in ratingList)
                 {
-                    sw.WriteLine(item);
+                    sw.WriteLine(ToCsvLine(rating));
                 }
             }
+        }
 
+        private static bool CanConvertRating(string stringToConvert)
+        {
+            string[] properties = stringToConvert.Split(";");
+
+            if(properties.Length != 8)
+                return false;
+
+            if(!CheckIfValid(properties))
+                return false;
+
+            Guid id = Guid.Parse(properties[0]);
+            int recipeId = int.Parse(properties[1]);
+            int userId = int.Parse(properties[2]);
+            int quality = int.Parse(properties[3]);
+            int difficulty = int.Parse(properties[4]);
+            string review = properties[5];
+            int? cookingTime = null;
+            DateTimeOffset changedAtUtc = DateTimeOffset.Parse(properties[7]);
+
+            if (!RecipeFile.ContainsId(recipeId))
+                return false;
+
+            if (int.TryParse(properties[6], out int time))
+                cookingTime = time;
+
+            review = properties[5];
+
+            ratingList.Add(new Rating(recipeId, userId, new SchoolGrade(quality), new SchoolGrade(difficulty), review, cookingTime));
+            return true;
+        }
+
+        private static bool CheckIfValid(string[] properties)
+        {
+            bool isValid = true;
+
+            if (!Guid.TryParse(properties[0], out Guid id))
+                isValid = false;
+            if (!int.TryParse(properties[1], out int recipeId))
+                isValid = false;
+            if (!int.TryParse(properties[2], out int userId))
+                isValid = false;
+            if (!int.TryParse(properties[3], out int quality))
+                isValid = false;
+            if (!int.TryParse(properties[4], out int difficulty))
+                isValid = false;
+            if (string.IsNullOrWhiteSpace(properties[5]))
+                isValid = false;
+            if (!DateTimeOffset.TryParse(properties[7], out DateTimeOffset changedAtUtc))
+                isValid = false;
+
+            return isValid;
+        }
+
+        public static string ToCsvLine(Rating rating)
+        {
+            string csvLine = $"{rating.Id};{rating.RecipeId};{rating.UserId}; {rating.Quality.Value}; {rating.Difficulty.Value};{rating.Review};{rating.CookingTime}";
+
+            return csvLine;
         }
     }
 }
