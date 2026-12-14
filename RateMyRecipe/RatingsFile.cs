@@ -62,7 +62,7 @@ namespace RateMyRecipe
             if(properties.Length != 8)
                 return false;
 
-            if(!CheckValid(properties))
+            if(!CheckIfValid(properties))
                 return false;
 
             Guid id = Guid.Parse(properties[0]);
@@ -86,13 +86,13 @@ namespace RateMyRecipe
             return true;
         }
 
-        private static bool CheckValid(string[] properties)
+        private static bool CheckIfValid(string[] properties)
         {
             bool isValid = true;
 
             if (!Guid.TryParse(properties[0], out Guid id))
                 isValid = false;
-            if (!int.TryParse(properties[1], out int idk))
+            if (!int.TryParse(properties[1], out int recipeId))
                 isValid = false;
             if (!int.TryParse(properties[2], out int userId))
                 isValid = false;
@@ -106,6 +106,16 @@ namespace RateMyRecipe
                 isValid = false;
 
             return isValid;
+        }
+
+        private static string ToCsvLine(Rating rating)
+        {
+            string csvLine;
+
+            foreach(var element in rating)
+            {
+                Console.WriteLine(element);
+            }
         }
     }
 }

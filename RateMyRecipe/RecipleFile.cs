@@ -76,7 +76,7 @@ namespace RateMyRecipe
             if (properties.Length != 4)
                 return false;
 
-            if (!int.TryParse(properties[0], out id) || string.IsNullOrWhiteSpace(properties[1]) || !int.TryParse(properties[2], out cookingTime) || !int.TryParse(properties[3], out servingSize))
+            if (!CheckIfValid(properties))
                 return false;
 
             if (ContainsId(id))
@@ -87,6 +87,21 @@ namespace RateMyRecipe
             recipeList.Add(new Recipe(id, title, cookingTime, servingSize));
 
             return true;
+        }
+
+        private static bool CheckIfValid(string[] properties)
+        {
+            bool isValid = true;
+            if (!int.TryParse(properties[0], out id))
+                isValid = false;
+            if (string.IsNullOrWhiteSpace(properties[1]))
+                isValid = false;
+            if (!int.TryParse(properties[2], out cookingTime))
+                isValid = false;
+            if (!int.TryParse(properties[3], out servingSize))
+                isValid = false;
+
+            return isValid;
         }
     }
 }
