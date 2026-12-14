@@ -12,7 +12,7 @@ namespace RateMyRecipe
         public SchoolGrade Difficulty { get; private set; }
         public string Review { get; private set; }
         public int? CookingTime { get; private set; }
-        public DateTimeOffset ChangedAtUtc { get; private set; }
+        //public DateTimeOffset ChangedAtUtc { get; private set; }
 
         public Rating(int recipeId, int userId, SchoolGrade quality, SchoolGrade difficulty, string review, int? cookingTime)
 

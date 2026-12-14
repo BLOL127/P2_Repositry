@@ -76,10 +76,11 @@ public class UnitTestB1
     {
         Recipe recipe = new Recipe(1, "Pizza", 30, 4);
 
-        Assert.Equal(1, recipe.RecipeId);
-        Assert.Equal("Pizza", recipe.Title);
-        Assert.Equal(30, recipe.CookingTime);
-        Assert.Equal(4, recipe.ServingSize);
+        Assert.Equal(
+        "Rezept: Pizza (ID: 1)\n" +
+        "Zubereitungszeit: 30 Minuten\n" +
+        "Portionen: 4",
+        recipe.Describe());
     }
 
     [Fact]
@@ -87,7 +88,11 @@ public class UnitTestB1
     {
         Recipe recipe = new Recipe(1, "Pizza", 30, 4);
 
-        Assert.Equal("Pizza (id=1)", recipe.Describe());
+        Assert.Equal(
+            "Rezept: Pizza (ID: 1)\n" +
+            "Zubereitungszeit: 30 Minuten\n" +
+            "Portionen: 4",
+            recipe.Describe());
     }
 
     //Entity Tests
