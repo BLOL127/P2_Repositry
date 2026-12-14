@@ -54,6 +54,17 @@ namespace RateMyRecipe
 
         }
 
+        public static bool ContainsId(int id)
+        {
+            foreach (var recipe in recipeList)
+            {
+                if (id == recipe.RecipeId)
+                    return true;
+            }
+
+            return false;
+        }
+
         private static bool CanConvertToRecipe(string stringToConvert)
         {
             string[] properties = stringToConvert.Split(";");
@@ -76,25 +87,6 @@ namespace RateMyRecipe
             recipeList.Add(new Recipe(id, title, cookingTime, servingSize));
 
             return true;
-        }
-
-        public static bool ContainsId(int id)
-        {
-            foreach(var recipe in recipeList)
-            {
-                if (id == recipe.RecipeId)
-                    return true;
-            }
-
-            return false;
-        }
-
-        public static void test()
-        {
-            foreach(var recipe in recipeList)
-            {
-                Console.WriteLine(recipe.Describe());
-            }
         }
     }
 }

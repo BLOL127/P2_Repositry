@@ -35,8 +35,6 @@ namespace RateMyRecipe
                         Console.ResetColor();
                         continue;
                     }
-
-                    Console.WriteLine($"Zeile: {line}");
                 }
             }
         }
@@ -55,7 +53,6 @@ namespace RateMyRecipe
                     sw.WriteLine(item);
                 }
             }
-
         }
 
         private static bool CanConvertRating(string stringToConvert)
@@ -87,13 +84,6 @@ namespace RateMyRecipe
 
             ratingList.Add(new Rating(recipeId, userId, new SchoolGrade(quality), new SchoolGrade(difficulty), review, cookingTime));
             return true;
-        }
-        public static void test()
-        {
-            foreach (var rating in ratingList)
-            {
-                Console.WriteLine(rating.Describe());
-            }
         }
 
         private static bool CheckValid(string[] properties)
