@@ -91,6 +91,8 @@
 - B5: Oliver 
 - B6: Oliver
 - B7: Furkan
+ 
+ Status: In Bearbeitung
 ### Sortieren und Textumbruch
 - B8: Oliver
 - B9: Furkan
