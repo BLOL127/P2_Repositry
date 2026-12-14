@@ -36,6 +36,7 @@
                 }
             }
             while (running);
+            Console.WriteLine();
         }
     }
 }
