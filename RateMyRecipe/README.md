@@ -39,6 +39,19 @@
          Testergebnis: 15 Unit Tests erfolgreich bestanden.-
 ### Speichern und Laden 
 - B2: Oliver 
+
+    Status: Abgeschlossen
+
+    Implementierte Klassen:
+    ```
+    RecipeFile: Statische Klasse, liest Rezepte aus recipe.txt ein, prüft ob alle Werte stimmen, erstellt & fügt die Rezepte in eine Liste
+    RatingsFile: Statische Klasse, liest Bewertungen aus ratings.txt ein, prüft ob alle Werte stimmen, erstellt & fügt die Bewertungen in eine Liste und schreibt alle Ratings in der Liste wieder zurück in ratings.txt
+    ```
+
+    Unit Tests:
+    ````
+    Es wird das Einlesen, korrekte Erstellen von Rezepten & Bewertungen und das speicher von Rezepten & Bewertungen geprüft
+    ````
 ### Programstart und Menü
 - B3: Am Schluss gemeinsam Releasen 
 - B4: Furkan 

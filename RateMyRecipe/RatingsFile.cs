@@ -39,7 +39,7 @@ namespace RateMyRecipe
             }
         }
 
-        public static void Write(List<string> list)
+        public static void Write()
         {
             if (!File.Exists(_path))
                 throw new FileNotFoundException($"{_path} was not found!");
@@ -48,9 +48,9 @@ namespace RateMyRecipe
 
             using (sw)
             {
-                foreach (var item in list)
+                foreach (var rating in ratingList)
                 {
-                    sw.WriteLine(item);
+                    sw.WriteLine(ToCsvLine(rating));
                 }
             }
         }
