@@ -4,11 +4,14 @@
     {
         static void Main(string[] args)
         {
-            RecipeFile.Read();
-
             bool running = true;
 
-            RatingsFile.GetUsedID();
+            int userId = RatingsFile.GetUserID();
+            if (userId == 0)
+                return;
+
+            RecipeFile.Read();
+            RatingsFile.Read();
 
             do
             {
@@ -16,9 +19,10 @@
                 Console.WriteLine("===== RateMyRecipe =====");
                 Console.WriteLine("1 - Deine Bewertungen anzeigen");
                 Console.WriteLine("2 - Bewertung hinzufügen");
-                Console.WriteLine("3 - Rezepte anzeigen");
-                Console.WriteLine("4 - Rezept bearbeiten");
-                Console.WriteLine("5 - Rezept hinzufügen");
+                Console.WriteLine("3 - Bewertung löschen");
+                Console.WriteLine("4 - Rezepte anzeigen");
+                Console.WriteLine("5 - Rezept bearbeiten");
+                Console.WriteLine("6 - Rezept hinzufügen");
                 Console.WriteLine("0 - Beenden");
                 Console.Write("Auswahl: ");
 
@@ -28,24 +32,29 @@
                 {
                     case "1":
                         Console.WriteLine("===== Deine Bewertungen =====");
-                        RatingsFile.ListOwnRatings();
+                        RatingsFile.ListOwnRatings(userId);
                         break;
 
                     case "2":
                         RatingsFile.Read();
-                        RatingsFile.AddRating();
+                        RatingsFile.AddRating(userId);
                         break;
 
                     case "3":
+                        RatingsFile.Read();
+                        RatingsFile.DeleteRating(userId);
+                        break;
+
+                    case "4":
                         Console.WriteLine("===== Rezepte =====");
                         RecipeFile.ListAllRecipes();
                         break;
 
-                    case "4":
+                    case "5":
                         RecipeFile.EditRecipe();
                         break;
 
-                    case "5":
+                    case "6":
                         RecipeFile.Read();
                         RecipeFile.AddRecipe();
                         break;

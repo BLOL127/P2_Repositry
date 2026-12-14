@@ -19,6 +19,7 @@ namespace RateMyRecipe
             if (!File.Exists(_path))
                 throw new FileNotFoundException($"{_path} was not found!");
 
+            RecipeFile.Read();
             RatingList.Clear();
 
             StreamReader sr = new StreamReader(_path);
@@ -68,22 +69,23 @@ namespace RateMyRecipe
 
             foreach(var rating in RatingList)
             {
-                Console.WriteLine($"UserID: {rating.UserId}\nRezept: {rating.RecipeId}\nBewertung: {rating.Quality}\nKommentar: {rating.Review}\n=====");
+                Console.WriteLine($"User ID: {rating.UserId}\nRezept: {rating.RecipeId}\nBewertung: {rating.Quality}\nKommentar: {rating.Review}\n=====");
             }
         }
 
-        public static void ListOwnRatings()
+        public static void ListOwnRatings(int userId)
         {
+            RecipeFile.Read();
             Read();
 
             foreach(var rating in RatingList)
             {
-                if(rating.UserId == UserID)
-                    Console.WriteLine($"UserID: {rating.UserId}\nRezept: {rating.RecipeId}\nBewertung: {rating.Quality}\nKommentar: {rating.Review}\n=====");
+                if(rating.UserId == userId)
+                    Console.WriteLine($"Bewertungs ID: {rating.Id}\nUser ID: {rating.UserId}\nRezept: {rating.RecipeId}\nBewertung: {rating.Quality}\nKommentar: {rating.Review}\n=====");
             }
         }
 
-        public static void AddRating()
+        public static void AddRating(int userdId)
         {
             bool validInput;
             int recipteId;
@@ -144,27 +146,60 @@ namespace RateMyRecipe
 
             } while (!validInput || ownCookingTime <= 0);
 
-            RatingList.Add(new Rating(recipteId, UserID, new SchoolGrade(quality), new SchoolGrade(difficulty), review, ownCookingTime));
+            RatingList.Add(new Rating(recipteId, userdId, new SchoolGrade(quality), new SchoolGrade(difficulty), review, ownCookingTime));
 
             Write();
         }
 
-        public static void GetUsedID()
+        public static void DeleteRating(int userId)
+        {
+            string userInput;
+            Guid deletionGuid;
+
+            Console.Write("Bitte geben Sie die Kommentar ID ein, von der Bewertung die Sie löschen wollen: ");
+            userInput = Console.ReadLine()!.Trim();
+
+            if(!Guid.TryParse(userInput, out deletionGuid) || !DoesGuidExist(deletionGuid))
+            {
+                Console.WriteLine("Keine Valid Kommentar ID.");
+                return;
+            }
+
+            for(int i = 0; i < RatingList.Count; i++)
+            {
+                if (RatingList[i].Id == deletionGuid && RatingList[i].UserId == userId)
+                {
+                    RatingList.RemoveAt(i);
+                    break;
+                }
+            }
+
+            Write();
+        }
+        public static int GetUserID()
         {
             bool validInput;
-            int userId;
+            int userId = 0;
 
             Console.WriteLine("Bitte geben Sie ihre ID ein.");
             do
             {
-                validInput = int.TryParse(Console.ReadLine()!, out userId);
-
-                if (!validInput || !RecipeFile.ContainsId(userId))
-                    Console.WriteLine("Errormeldung...");
+                validInput = int.TryParse(Console.ReadLine()!, out userId);                    
 
             } while (!validInput && userId < 0);
 
-            UserID = userId;
+            return userId;
+        }
+
+        private static bool DoesGuidExist(Guid idToCheck)
+        {
+            foreach(var rating in RatingList)
+            {
+                if (idToCheck == rating.Id)
+                    return true;
+            }
+
+            return false;
         }
 
         private static bool CanConvertRating(string stringToConvert)
@@ -194,7 +229,7 @@ namespace RateMyRecipe
 
             review = properties[5];
 
-            RatingList.Add(new Rating(recipeId, userId, new SchoolGrade(quality), new SchoolGrade(difficulty), review, cookingTime));
+            RatingList.Add(new Rating(id, recipeId, userId, new SchoolGrade(quality), new SchoolGrade(difficulty), review, cookingTime, changedAtUtc));
             return true;
         }
 
@@ -214,7 +249,7 @@ namespace RateMyRecipe
                 isValid = false;
             if (string.IsNullOrWhiteSpace(properties[5]))
                 isValid = false;
-            if (!DateTimeOffset.TryParse(properties[7], out DateTimeOffset changedAtUtc))
+            if (!DateTime.TryParse(properties[7], out DateTime changedAtUtc))
                 isValid = false;
 
             return isValid;
@@ -222,7 +257,7 @@ namespace RateMyRecipe
 
         public static string ToCsvLine(Rating rating)
         {
-            string csvLine = $"{rating.Id};{rating.RecipeId};{rating.UserId}; {rating.Quality.Value}; {rating.Difficulty.Value};{rating.Review};{rating.CookingTime}";
+            string csvLine = $"{rating.Id};{rating.RecipeId};{rating.UserId};{rating.Quality.Value};{rating.Difficulty.Value};{rating.Review};{rating.CookingTime};{rating.ChangedAtUtc}";
 
             return csvLine;
         }
