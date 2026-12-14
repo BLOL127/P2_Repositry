@@ -6,13 +6,13 @@
 		
   Implementierte Klassen:
 
-          Entity: Abstrakte Basisklasse mit einer eindeutigen GUID und einem UTC-Zeitstempel für die letzte Änderung.
+         Entity: Abstrakte Basisklasse mit einer eindeutigen GUID und einem UTC-Zeitstempel für die letzte Änderung.
 
-          SchoolGrade: Readonly-Struct zur Darstellung von Schulnoten von 1 bis 5. Enthält eine Eingabevalidierung und die passende textuelle Beschreibung der Noten.
+         SchoolGrade: Readonly-Struct zur Darstellung von Schulnoten von 1 bis 5. Enthält eine Eingabevalidierung und die passende textuelle Beschreibung der Noten.
 
-          Recipe: Repräsentiert ein Rezept mit Rezept-ID, Titel, Zubereitungszeit und Portionsgröße.
+         Recipe: Repräsentiert ein Rezept mit Rezept-ID, Titel, Zubereitungszeit und Portionsgröße.
 
-          Rating: Repräsentiert eine Rezeptbewertung mit Qualitätsnote, Schwierigkeitsnote, Rezension und optionaler Zubereitungszeit. Enthält eine Eingabevalidierung sowie eine Clone()-Methode zum Erstellen einer Kopie.
+         Rating: Repräsentiert eine Rezeptbewertung mit Qualitätsnote, Schwierigkeitsnote, Rezension und optionaler Zubereitungszeit. Enthält eine Eingabevalidierung sowie eine Clone()-Methode zum Erstellen einer Kopie.
 
 	 Unit Tests:
 
@@ -37,11 +37,43 @@
          Erstellen einer Kopie einer Bewertung mit Clone().
 
          Testergebnis: 15 Unit Tests erfolgreich bestanden.-
+
+
 ### Speichern und Laden 
 - B2: Oliver 
 ### Programstart und Menü
 - B3: Am Schluss gemeinsam Releasen 
 - B4: Furkan 
+ 
+ Status: Abgeschlossen
+
+  Implementierte:
+
+          Menüführung mit einer do-while-Schleife.
+
+          Verarbeitung der Menüauswahl über eine switch-Anweisung.
+
+          Anzeige der gespeicherten Bewertungen direkt beim Programmstart.
+
+          Möglichkeit, die Bewertungen erneut anzuzeigen oder das Programm zu beenden.
+
+          Auslesen der Bewertungen aus ratings.txt.
+
+          Verknüpfung von ratings.txt und recipes.txt über die RecipeId.
+
+          Verwendung der Describe()-Methode aus der Klasse Recipe zur formatierten Ausgabe der Rezeptinformationen.
+
+          Anzeige der User-ID, Rezension, Qualitätsnote, Schwierigkeitsnote und optionalen eigenen Zubereitungszeit.
+
+ Unit Tests:
+
+	     Die Funktionen zur Rezeptsuche und zur Anzeige der Bewertungen werden in der Testklasse UnitTestB4 getestet.
+
+         Testergebnis:
+                       18 Unit Tests erfolgreich bestanden:
+                                                            15 Tests für B1 (UnitTestB1)
+
+                                                            3 Tests für B4 (UnitTestB4)
 ### Bewertungen Verwalten
 - B5: Oliver 
 - B6: Oliver
