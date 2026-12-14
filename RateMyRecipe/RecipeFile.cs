@@ -7,7 +7,7 @@ namespace RateMyRecipe
     public static  class RecipeFile
     {
         private static readonly string _path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "recipes.txt");
-        public static List<Recipe> recipeList = new List<Recipe>();
+        public static List<Recipe> RecipeList = new List<Recipe>();
 
         public static void Read()
         {
@@ -56,13 +56,40 @@ namespace RateMyRecipe
 
         public static bool ContainsId(int id)
         {
-            foreach (var recipe in recipeList)
+            foreach (var recipe in RecipeList)
             {
                 if (id == recipe.RecipeId)
                     return true;
             }
 
             return false;
+        }
+
+        public static void ListAllRecipes()
+        {
+            foreach(var recipe in RecipeList)
+            {
+                Console.WriteLine(recipe.Describe());
+            }
+        }
+
+        public static void EditRecipe(int id)
+        {
+            if (!ContainsId(id))
+                return;
+
+            string newTitle;
+
+            Console.WriteLine("Bitte geben Sie den neuen Titel des Rezepts ein. Bei leerer Eingabe bleibt der Titel gleich.");
+            newTitle = Console.ReadLine()!;
+
+            if (!string.IsNullOrWhiteSpace(newTitle))
+            {
+                foreach(var recipe in RecipeList)
+                {
+                    if(id == recipe.RecipeId)
+                }
+            }
         }
 
         private static bool CanConvertToRecipe(string stringToConvert)
@@ -83,7 +110,7 @@ namespace RateMyRecipe
             if (ContainsId(id))
                 return false;
 
-            recipeList.Add(new Recipe(id, title, cookingTime, servingSize));
+            RecipeList.Add(new Recipe(id, title, cookingTime, servingSize));
 
             return true;
         }

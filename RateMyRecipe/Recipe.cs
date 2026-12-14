@@ -6,10 +6,10 @@ namespace RateMyRecipe
 {
     public class Recipe : Entity
     {
-        public int RecipeId { get; private set; }
-        public string Title { get; private set; }
-        public int CookingTime { get; private set; }
-        public int ServingSize { get; private set; }
+        public int RecipeId;
+        public string Title;
+        public int CookingTime;
+        public int ServingSize;
 
         public Recipe(int recipeId, string title, int cookingTime, int servingSize)
         {
