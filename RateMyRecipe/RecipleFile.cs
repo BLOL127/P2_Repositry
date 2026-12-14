@@ -20,7 +20,13 @@ namespace RateMyRecipe
                 while (!sr.EndOfStream)
                 {
                     counter++;
-                    Console.WriteLine($"{counter}. Zeile: {sr.ReadLine()}");
+
+                    if (!CanConvertToRecipe(sr.ReadLine())
+                    {
+                        Console.WriteLine($"{counter}. Zeile war ungültig; Übersprungen.");
+                        continue;
+                    }
+                        
                 }
             }
         }
@@ -41,5 +47,22 @@ namespace RateMyRecipe
             }
 
         }
+
+        private bool CanConvertToRecipe(string stringToConvert)
+        {
+            string[] properties = stringToConvert.Split(";");
+            int id;
+            string title;
+            int cookingTime;
+            int servingSize;
+
+            if (properties.Length != 4)
+                return false;
+
+            if (!int.TryParse(properties[0], out id) || !int.TryParse(properties[2], out cookingTime) || !int.TryParse(properties[3], out servingSize))
+                return false;
+        }
+
+        
     }
 }
