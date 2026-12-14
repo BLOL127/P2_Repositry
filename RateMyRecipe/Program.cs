@@ -4,18 +4,25 @@
     {
         static void Main(string[] args)
         {
-            RecipeFile.Read();
-
             bool running = true;
+
+            int userId = RatingsFile.GetUserID();
+            if (userId == 0)
+                return;
+
+            RecipeFile.Read();
+            RatingsFile.Read();
 
             do
             {
                 Console.WriteLine();
                 Console.WriteLine("===== RateMyRecipe =====");
-                Console.WriteLine("1 - Bewertungen anzeigen");
-                Console.WriteLine("2 - Rezepte anzeigen");
-                Console.WriteLine("3 - Rezept bearbeiten");
-                Console.WriteLine("4 - Rezept hinzufügen");
+                Console.WriteLine("1 - Deine Bewertungen anzeigen");
+                Console.WriteLine("2 - Bewertung hinzufügen");
+                Console.WriteLine("3 - Bewertung löschen");
+                Console.WriteLine("4 - Rezepte anzeigen");
+                Console.WriteLine("5 - Rezept bearbeiten");
+                Console.WriteLine("6 - Rezept hinzufügen");
                 Console.WriteLine("0 - Beenden");
                 Console.Write("Auswahl: ");
 
@@ -24,22 +31,32 @@
                 switch (choice)
                 {
                     case "1":
-                        Console.WriteLine("===== Meine Bewertungen =====");
-                        RatingsFile.ListAllRatings();
+                        Console.WriteLine("===== Deine Bewertungen =====");
+                        RatingsFile.ListOwnRatings(userId);
                         break;
 
                     case "2":
+                        RatingsFile.Read();
+                        RatingsFile.AddRating(userId);
+                        break;
+
+                    case "3":
+                        RatingsFile.Read();
+                        RatingsFile.DeleteRating(userId);
+                        break;
+
+                    case "4":
                         Console.WriteLine("===== Rezepte =====");
                         RecipeFile.ListAllRecipes();
                         break;
 
-                    case "3":
+                    case "5":
                         RecipeFile.EditRecipe();
                         break;
 
-                    case "4":
+                    case "6":
                         RecipeFile.Read();
-                        RecipeFile.AddNewRecipe();
+                        RecipeFile.AddRecipe();
                         break;
 
                     case "0":

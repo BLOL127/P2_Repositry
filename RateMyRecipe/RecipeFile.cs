@@ -138,9 +138,11 @@ namespace RateMyRecipe
                     break;
                 }
             }
+
+            Write();
         }
 
-        public static void AddNewRecipe() 
+        public static void AddRecipe() 
         {
             string title;
             int cookingTime;
