@@ -7,12 +7,12 @@ namespace RateMyRecipe
     public abstract class Entity
     {
         public Guid Id { get; private set; }
-        public DateTimeOffset ChangedAtUtc { get; private set; }
+        public DateTime ChangedAtUtc { get; private set; }
 
         public Entity()
         {
             Id = Guid.NewGuid();
-            ChangedAtUtc = DateTimeOffset.UtcNow;
+            ChangedAtUtc = DateTime.Now;
         }
 
         public virtual string Describe()

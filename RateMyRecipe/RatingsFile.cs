@@ -11,6 +11,8 @@ namespace RateMyRecipe
         private static readonly string _path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "ratings.txt");
         private static readonly string CsvFormat = "id;recipe_id;user_id;quality;difficulty;review;own_cooking_time;changed_at_utc";
 
+        public static int UserID { get; private set; } = 0;
+
         public static List<Rating> RatingList = new List<Rating>();
         public static void Read()
         {
@@ -68,6 +70,101 @@ namespace RateMyRecipe
             {
                 Console.WriteLine($"UserID: {rating.UserId}\nRezept: {rating.RecipeId}\nBewertung: {rating.Quality}\nKommentar: {rating.Review}\n=====");
             }
+        }
+
+        public static void ListOwnRatings()
+        {
+            Read();
+
+            foreach(var rating in RatingList)
+            {
+                if(rating.UserId == UserID)
+                    Console.WriteLine($"UserID: {rating.UserId}\nRezept: {rating.RecipeId}\nBewertung: {rating.Quality}\nKommentar: {rating.Review}\n=====");
+            }
+        }
+
+        public static void AddRating()
+        {
+            bool validInput;
+            int recipteId;
+            int quality;
+            int difficulty;
+            string review;
+            int ownCookingTime;
+
+            Console.Write("Bitte geben Sie die ID des Rezepts ein, welches Sie bewerten wollen: ");
+            do
+            {
+                validInput = int.TryParse(Console.ReadLine()!, out recipteId);
+
+                if (!validInput || !RecipeFile.ContainsId(recipteId))
+                    Console.WriteLine("Errormeldung...");
+
+            } while (!validInput || recipteId < 0);
+
+            Console.Write("Bitte geben Sie die Qualität des Rezepts ein (1 - Sehr Gut, 5 - Nicht Genügend): ");
+            do
+            {
+                validInput = int.TryParse(Console.ReadLine()!, out quality);
+
+                if (!validInput)
+                    Console.WriteLine("Errormeldung...");
+
+                if (!(quality > 0 && quality < 6))
+                    validInput = false;
+
+            } while (!validInput);
+
+            Console.Write("Bitte geben Sie die Schwierigkeit des Rezepts ein (1 - Sehr Gut, 5 - Nicht Genügend): ");
+            do
+            {
+                validInput = int.TryParse(Console.ReadLine()!, out difficulty);
+
+                if (!validInput)
+                    Console.WriteLine("Errormeldung...");
+
+                if (!(difficulty > 0 && difficulty < 6))
+                    validInput = false;
+
+            } while (!validInput);
+
+            Console.Write("Bitte geben Sie einen Kommentar ein: ");
+            do
+            {
+                review = Console.ReadLine()!.Trim();
+            } while (string.IsNullOrWhiteSpace(review));
+
+            Console.Write("Bitte geben Sie Ihre Kochzeit ein: ");
+            do
+            {
+                validInput = int.TryParse(Console.ReadLine()!, out ownCookingTime);
+
+                if (!validInput)
+                    Console.WriteLine("Errormeldung...");
+
+            } while (!validInput || ownCookingTime <= 0);
+
+            RatingList.Add(new Rating(recipteId, UserID, new SchoolGrade(quality), new SchoolGrade(difficulty), review, ownCookingTime));
+
+            Write();
+        }
+
+        public static void GetUsedID()
+        {
+            bool validInput;
+            int userId;
+
+            Console.WriteLine("Bitte geben Sie ihre ID ein.");
+            do
+            {
+                validInput = int.TryParse(Console.ReadLine()!, out userId);
+
+                if (!validInput || !RecipeFile.ContainsId(userId))
+                    Console.WriteLine("Errormeldung...");
+
+            } while (!validInput && userId < 0);
+
+            UserID = userId;
         }
 
         private static bool CanConvertRating(string stringToConvert)
