@@ -92,7 +92,33 @@
 - B6: Oliver
 - B7: Furkan
  
- Status: In Bearbeitung
+ Status: Abgeschlossen
+
+ Implementierte:
+
+      Generische Klasse UndoStack<T> zur Speicherung vorheriger Zustände.
+
+      Verwendung eines Stack<T> nach dem LIFO-Prinzip (Last In, First Out).
+
+      Methode Push() zum Speichern eines Elements.
+
+      Methode TryPop() zum Abrufen des zuletzt gespeicherten Elements.
+
+      Rückgabe von false, wenn der Stack leer ist.
+
+Unit Tests:
+
+     Die Funktionen des UndoStack<T> werden in der Testklasse UnitTestB7 getestet:
+
+     Push_AddsItemToStack: Überprüft, ob ein Element gespeichert und wieder abgerufen werden kann.
+
+     TryPop_EmptyStack_ReturnsFalse: Überprüft das Verhalten bei einem leeren Stack.
+
+     Push_MultipleItems_ReturnsLastItemFirst: Überprüft, ob die Elemente in der richtigen LIFO-Reihenfolge zurückgegeben werden.
+
+Testergebnis:
+
+    3 Unit Tests für B7 erfolgreich bestanden.
 ### Sortieren und Textumbruch
 - B8: Oliver
 - B9: Furkan

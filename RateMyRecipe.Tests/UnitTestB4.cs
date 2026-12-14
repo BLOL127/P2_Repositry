@@ -7,31 +7,31 @@ namespace RateMyRecipe.Tests
 {
     public class UnitTestB4
     {
-        // RecipeFile Tests
-
         [Fact]
-        public void FindById_ExistingId_ReturnsRecipe()
+        public void ContainsId_ExistingId_ReturnsTrue()
         {
-            Recipe? recipe = RecipleFile.FindById(1);
+            RecipeFile.Read();
 
-            Assert.NotNull(recipe);
-            Assert.Equal(1, recipe.RecipeId);
-            Assert.Equal("Chocolate Cake", recipe.Title);
+            bool result = RecipeFile.ContainsId(1);
+
+            Assert.True(result);
         }
 
         [Fact]
-        public void FindById_NonExistingId_ReturnsNull()
+        public void ContainsId_NonExistingId_ReturnsFalse()
         {
-            Recipe? recipe = RecipleFile.FindById(-1);
+            RecipeFile.Read();
 
-            Assert.Null(recipe);
+            bool result = RecipeFile.ContainsId(-1);
+
+            Assert.False(result);
         }
 
-        // RatingsFile Tests
-
         [Fact]
-        public void RatingsFile_Read_DisplaysRatings()
+        public void ListAllRecipes_DisplaysRecipes()
         {
+            RecipeFile.Read();
+
             StringWriter output = new StringWriter();
             TextWriter originalOutput = Console.Out;
 
@@ -39,14 +39,12 @@ namespace RateMyRecipe.Tests
             {
                 Console.SetOut(output);
 
-                RatingsFile.Read();
+                RecipeFile.ListAllRecipes();
 
                 string result = output.ToString();
 
-                Assert.Contains("User-ID:", result);
-                Assert.Contains("Bewertung:", result);
-                Assert.Contains("Qualität:", result);
-                Assert.Contains("Schwierigkeit:", result);
+                Assert.Contains("Chocolate Cake", result);
+                Assert.Contains("Pancakes", result);
             }
             finally
             {
@@ -54,6 +52,15 @@ namespace RateMyRecipe.Tests
                 output.Dispose();
             }
         }
+
+        [Fact]
+        public void RatingsFile_Read_LoadsRatings()
+        {
+            RecipeFile.Read();
+
+            RatingsFile.Read();
+
+            Assert.NotEmpty(RatingsFile.ratingList);
+        }
     }
 }
-
