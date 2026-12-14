@@ -4,7 +4,7 @@ using System.Text;
 
 namespace RateMyRecipe
 {
-    internal class Rating
+    public class Rating
     {
         public Guid Id { get; private set; }
         public int RecipeId { get; private set; }

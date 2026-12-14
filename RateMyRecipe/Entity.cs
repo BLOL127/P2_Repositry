@@ -4,12 +4,12 @@ using System.Text;
 
 namespace RateMyRecipe
 {
-    abstract class Entity
+    public abstract class Entity
     {
         public Guid Id { get; private set; }
         public DateTimeOffset ChangedAtUtc { get; private set; }
 
-        protected Entity()
+        public Entity()
         {
             Id = Guid.NewGuid();
             ChangedAtUtc = DateTimeOffset.UtcNow;

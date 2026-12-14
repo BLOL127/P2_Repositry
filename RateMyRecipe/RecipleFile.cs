@@ -7,6 +7,7 @@ namespace RateMyRecipe
     public static  class RecipleFile
     {
         private static readonly string _path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "recipes.txt");
+        public static List<Recipe> recipeList = new List<Recipe>();
 
         public static void Read()
         {
@@ -17,13 +18,18 @@ namespace RateMyRecipe
             int counter = 0;
             using (sr)
             {
+                sr.ReadLine(); //Überspringt die Kopfzeile (Formatierungsangabe)
+
                 while (!sr.EndOfStream)
                 {
                     counter++;
+                    string line = sr.ReadLine()!;
 
-                    if (!CanConvertToRecipe(sr.ReadLine())
+                    if (!CanConvertToRecipe(line))
                     {
+                        Console.ForegroundColor = ConsoleColor.Red;
                         Console.WriteLine($"{counter}. Zeile war ungültig; Übersprungen.");
+                        Console.ResetColor();
                         continue;
                     }
                         
@@ -48,7 +54,7 @@ namespace RateMyRecipe
 
         }
 
-        private bool CanConvertToRecipe(string stringToConvert)
+        private static bool CanConvertToRecipe(string stringToConvert)
         {
             string[] properties = stringToConvert.Split(";");
             int id;
@@ -59,10 +65,36 @@ namespace RateMyRecipe
             if (properties.Length != 4)
                 return false;
 
-            if (!int.TryParse(properties[0], out id) || !int.TryParse(properties[2], out cookingTime) || !int.TryParse(properties[3], out servingSize))
+            if (!int.TryParse(properties[0], out id) || string.IsNullOrWhiteSpace(properties[1]) || !int.TryParse(properties[2], out cookingTime) || !int.TryParse(properties[3], out servingSize))
                 return false;
+
+            if (ContainsId(id))
+                return false;
+
+            title = properties[1];
+
+            recipeList.Add(new Recipe(id, title, cookingTime, servingSize));
+
+            return true;
         }
 
-        
+        public static bool ContainsId(int id)
+        {
+            foreach(var recipe in recipeList)
+            {
+                if (id == recipe.RecipeId)
+                    return true;
+            }
+
+            return false;
+        }
+
+        public static void test()
+        {
+            foreach(var recipe in recipeList)
+            {
+                Console.WriteLine(recipe.Describe());
+            }
+        }
     }
 }

@@ -6,6 +6,7 @@
         {
 
             RecipleFile.Read();
+            RecipleFile.test();
         }
     }
 }
