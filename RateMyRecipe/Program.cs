@@ -4,9 +4,10 @@
     {
         static void Main(string[] args)
         {
-
             RecipleFile.Read();
-            RecipleFile.test();
+
+            RatingsFile.Read();
+            RatingsFile.test();
         }
     }
 }

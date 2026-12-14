@@ -1,6 +1,42 @@
 ﻿## Aufgaben Verteilung für das Projekt "Rate My Recipe"
 ### Datenklasse 
 - B1: Furkan 
+
+	Status: Abgeschlossen
+		
+  Implementierte Klassen:
+
+          Entity: Abstrakte Basisklasse mit einer eindeutigen GUID und einem UTC-Zeitstempel für die letzte Änderung.
+
+          SchoolGrade: Readonly-Struct zur Darstellung von Schulnoten von 1 bis 5. Enthält eine Eingabevalidierung und die passende textuelle Beschreibung der Noten.
+
+          Recipe: Repräsentiert ein Rezept mit Rezept-ID, Titel, Zubereitungszeit und Portionsgröße.
+
+          Rating: Repräsentiert eine Rezeptbewertung mit Qualitätsnote, Schwierigkeitsnote, Rezension und optionaler Zubereitungszeit. Enthält eine Eingabevalidierung sowie eine Clone()-Methode zum Erstellen einer Kopie.
+
+	 Unit Tests:
+
+	     Alle vier Datenklassen werden in der Testklasse UnitTestB1 getestet.
+				
+	     Folgende Bereiche werden überprüft:
+
+         Gültige und ungültige Schulnoten.
+
+	     Textuelle Beschreibung und String-Konvertierung der Schulnoten.
+
+ 	     Korrekte Initialisierung und Beschreibung von Rezepten.
+
+	     Initialisierung der Entity-ID und des Zeitstempels.
+
+	     Korrekte Initialisierung von Bewertungen.
+
+         Validierung leerer Rezensionen.
+
+         Gültige und ungültige Zubereitungszeiten.
+
+         Erstellen einer Kopie einer Bewertung mit Clone().
+
+         Testergebnis: 15 Unit Tests erfolgreich bestanden.-
 ### Speichern und Laden 
 - B2: Oliver 
 ### Programstart und Menü

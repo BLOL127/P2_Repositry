@@ -62,32 +62,60 @@ namespace RateMyRecipe
         {
             string[] properties = stringToConvert.Split(";");
 
-            Guid id;
-            int recipeId;
-            int userId;
-            SchoolGrade quality;
-            SchoolGrade difficulty;
-            string review;
-            int? cookingTime;
-            DateTimeOffset changedAtUtc;
-
             if(properties.Length != 8)
                 return false;
 
-            if (!Guid.TryParse(properties[0], out id) || !int.TryParse(properties[1], out recipeId) || !int.TryParse(properties[2], out userId) || string.IsNullOrWhiteSpace(properties[5])|| DateTimeOffset.TryParse(properties[7], out changedAtUtc))
+            if(!CheckValid(properties))
                 return false;
+
+            Guid id = Guid.Parse(properties[0]);
+            int recipeId = int.Parse(properties[1]);
+            int userId = int.Parse(properties[2]);
+            int quality = int.Parse(properties[3]);
+            int difficulty = int.Parse(properties[4]);
+            string review = properties[5];
+            int? cookingTime = null;
+            DateTimeOffset changedAtUtc = DateTimeOffset.Parse(properties[7]);
 
             if (!RecipleFile.ContainsId(recipeId))
                 return false;
 
             if (int.TryParse(properties[6], out int time))
                 cookingTime = time;
-            else
-                cookingTime = null;
 
+            review = properties[5];
 
-            ratingList.Add(new Rating());
+            ratingList.Add(new Rating(recipeId, userId, new SchoolGrade(quality), new SchoolGrade(difficulty), review, cookingTime));
             return true;
+        }
+        public static void test()
+        {
+            foreach (var rating in ratingList)
+            {
+                Console.WriteLine(rating.Describe());
+            }
+        }
+
+        private static bool CheckValid(string[] properties)
+        {
+            bool isValid = true;
+
+            if (!Guid.TryParse(properties[0], out Guid id))
+                isValid = false;
+            if (!int.TryParse(properties[1], out int idk))
+                isValid = false;
+            if (!int.TryParse(properties[2], out int userId))
+                isValid = false;
+            if (!int.TryParse(properties[3], out int quality))
+                isValid = false;
+            if (!int.TryParse(properties[4], out int difficulty))
+                isValid = false;
+            if (string.IsNullOrWhiteSpace(properties[5]))
+                isValid = false;
+            if (!DateTimeOffset.TryParse(properties[7], out DateTimeOffset changedAtUtc))
+                isValid = false;
+
+            return isValid;
         }
     }
 }
