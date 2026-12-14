@@ -5,7 +5,7 @@
         static void Main(string[] args)
         {
 
-            CsvReader.ReadRecipes();
+            RecipleFile.Read();
         }
     }
 }
