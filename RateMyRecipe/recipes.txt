@@ -1,4 +1,4 @@
-﻿recipe_id;title;cooking_time;serving_size
+recipe_id;title;cooking_time;serving_size
 1;Chocolate Cake;30;8
 2;Pancakes;15;4
 3;Blueberry Muffins;20;12
