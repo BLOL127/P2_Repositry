@@ -4,16 +4,14 @@
     {
         static void Main(string[] args)
         {
-            bool running = true;
-
             int userId = RatingsFile.GetUserID();
-            if (userId == 0)
-                return;
+            if (userId <= 0)
+                throw new ArgumentException("Die ID kann nicht kleiner als 1 sein.");
 
             RecipeFile.Read();
             RatingsFile.Read();
 
-            do
+            while (true)
             {
                 Console.WriteLine();
                 Console.WriteLine("===== RateMyRecipe =====");
@@ -66,17 +64,18 @@
                         break;
 
                     case "0":
-                        running = false;
-                        Console.WriteLine("Programm wird beendet.");
-                        break;
+                        Console.WriteLine("Bitte drücken Sie eine Taste um das Program zu beenden.");
+                        return;
 
                     default:
                         Console.WriteLine("Ungültige Eingabe!");
                         break;
                 }
+
+                Console.ReadKey();
+                Console.Clear();
             }
-            while (running);
-            Console.WriteLine();
+
         }
     }
 }

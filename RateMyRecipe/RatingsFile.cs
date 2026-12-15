@@ -69,7 +69,7 @@ namespace RateMyRecipe
 
             foreach(var rating in RatingList)
             {
-                Console.WriteLine($"User ID: {rating.UserId}\nRezept: {rating.RecipeId}\nBewertung: {rating.Quality}\nKommentar: {rating.Review}\n=====");
+                Console.WriteLine($"User ID: {rating.UserId}\nRezept: {rating.RecipeId}\nBewertung: {rating.Quality}\nKommentar: {rating.WrapReview()}\n=====");
             }
         }
 
@@ -81,7 +81,7 @@ namespace RateMyRecipe
             foreach(var rating in RatingList)
             {
                 if(rating.UserId == userId)
-                    Console.WriteLine($"Bewertungs ID: {rating.Id}\nUser ID: {rating.UserId}\nRezept: {rating.RecipeId}\nBewertung: {rating.Quality}\nKommentar: {rating.Review}\n=====");
+                    Console.WriteLine($"Bewertungs ID: {rating.Id}\nUser ID: {rating.UserId}\nRezept: {rating.RecipeId}\nBewertung: {rating.Quality}\nKommentar: {rating.WrapReview()}\n=====");
             }
         }
 
