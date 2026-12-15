@@ -30,7 +30,7 @@ namespace RateMyRecipe
                         }
                     }
 
-                    string review = rating.Review;
+                    string review = rating.WrapReview();
 
                     if (review.Length > 40)
                     {
