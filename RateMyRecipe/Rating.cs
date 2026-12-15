@@ -76,6 +76,35 @@ namespace RateMyRecipe
             return WrapWords(words, 0, "", result);
         }
 
+        public string ConvertTimeToAgoText(DateTime utcTime)
+        {
+            DateTime normalizedUtc = DateTime.SpecifyKind(utcTime, DateTimeKind.Utc);
+            TimeSpan diff = DateTime.UtcNow - normalizedUtc;
+
+            if (diff.TotalSeconds < 0)
+                return "in der Zukunft";
+
+            if (diff.TotalSeconds < 60)
+                return FormatAgo(diff.TotalSeconds, "Sekunde", "Sekunden");
+
+            if (diff.TotalMinutes < 60)
+                return FormatAgo(diff.TotalMinutes, "Minute", "Minuten");
+
+            if (diff.TotalHours < 24)
+                return FormatAgo(diff.TotalHours, "Stunde", "Stunden");
+
+            if (diff.TotalDays < 7)
+                return FormatAgo(diff.TotalDays, "Tag", "Tagen");
+
+            if (diff.TotalDays < 30)
+                return FormatAgo(diff.TotalDays / 7, "Woche", "Wochen");
+
+            if (diff.TotalDays < 365)
+                return FormatAgo(diff.TotalDays / 30, "Monat", "Monaten");
+
+            return FormatAgo(diff.TotalDays / 365, "Jahr", "Jahren");
+        }
+
         public Rating Clone()
         {
             return new Rating(RecipeId, UserId, Quality, Difficulty, Review, CookingTime);
@@ -134,35 +163,6 @@ namespace RateMyRecipe
             convertedTime = TimeZoneInfo.ConvertTimeFromUtc(timeToConvert, targetTimeZone);
 
             return convertedTime;
-        }
-
-        private static string ConvertTimeToAgoText(DateTime utcTime)
-        {
-            DateTime normalizedUtc = DateTime.SpecifyKind(utcTime, DateTimeKind.Utc);
-            TimeSpan diff = DateTime.UtcNow - normalizedUtc;
-
-            if (diff.TotalSeconds < 0)
-                return "in der Zukunft";
-
-            if (diff.TotalSeconds < 60)
-                return FormatAgo(diff.TotalSeconds, "Sekunde", "Sekunden");
-
-            if (diff.TotalMinutes < 60)
-                return FormatAgo(diff.TotalMinutes, "Minute", "Minuten");
-
-            if (diff.TotalHours < 24)
-                return FormatAgo(diff.TotalHours, "Stunde", "Stunden");
-
-            if (diff.TotalDays < 7)
-                return FormatAgo(diff.TotalDays, "Tag", "Tagen");
-
-            if (diff.TotalDays < 30)
-                return FormatAgo(diff.TotalDays / 7, "Woche", "Wochen");
-
-            if (diff.TotalDays < 365)
-                return FormatAgo(diff.TotalDays / 30, "Monat", "Monaten");
-
-            return FormatAgo(diff.TotalDays / 365, "Jahr", "Jahren");
         }
 
         private static string FormatAgo(double rawValue, string singular, string plural)
