@@ -69,7 +69,7 @@ namespace RateMyRecipe
 
             foreach(var rating in RatingList)
             {
-                Console.WriteLine($"User ID: {rating.UserId}\nRezept: {rating.RecipeId}\nBewertung: {rating.Quality}\nKommentar: {rating.WrapReview()}\n=====");
+                Console.WriteLine($"{rating.Describe()}");
             }
         }
 
@@ -78,10 +78,10 @@ namespace RateMyRecipe
             RecipeFile.Read();
             Read();
 
-            foreach(var rating in RatingList)
+            foreach (var rating in RatingList)
             {
-                if(rating.UserId == userId)
-                    Console.WriteLine($"Bewertungs ID: {rating.Id}\nUser ID: {rating.UserId}\nRezept: {rating.RecipeId}\nBewertung: {rating.Quality}\nKommentar: {rating.WrapReview()}\n=====");
+                if (rating.UserId == userId)
+                    Console.WriteLine($"{rating.Describe()}");
             }
         }
 
@@ -220,6 +220,13 @@ namespace RateMyRecipe
             Write();
         }
 
+        public static string ToCsvLine(Rating rating)
+        {
+            string csvLine = $"{rating.Id};{rating.RecipeId};{rating.UserId};{rating.Quality.Value};{rating.Difficulty.Value};{rating.Review};{rating.CookingTime};{rating.ChangedAtUtc}";
+
+            return csvLine;
+        }
+
         private static bool DoesGuidExist(Guid idToCheck)
         {
             foreach(var rating in RatingList)
@@ -289,13 +296,6 @@ namespace RateMyRecipe
                 isValid = false;
 
             return isValid;
-        }
-
-        public static string ToCsvLine(Rating rating)
-        {
-            string csvLine = $"{rating.Id};{rating.RecipeId};{rating.UserId};{rating.Quality.Value};{rating.Difficulty.Value};{rating.Review};{rating.CookingTime};{rating.ChangedAtUtc}";
-
-            return csvLine;
         }
     }
 }

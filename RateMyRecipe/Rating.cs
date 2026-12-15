@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 
 namespace RateMyRecipe
@@ -57,7 +58,14 @@ namespace RateMyRecipe
 
         public override string Describe()
         {
-            return $"Bewertung für Rezept {RecipeId}: {Review}";
+            string format = "";
+
+            format =    $"User ID: {UserId}\nRezept ID: {RecipeId}\n" +
+                        $"Qualität: {Quality}\nSchwierigkeit: {Difficulty}" +
+                        $"Kommentar: {WrapReview()}\n" +
+                        $"{ConvertTimeToAgoText(this.ChangedAtUtc)}\n";
+
+            return format;
         }
 
         public string WrapReview()
@@ -66,6 +74,11 @@ namespace RateMyRecipe
             StringBuilder result = new StringBuilder();
 
             return WrapWords(words, 0, "", result);
+        }
+
+        public Rating Clone()
+        {
+            return new Rating(RecipeId, UserId, Quality, Difficulty, Review, CookingTime);
         }
 
         private static string WrapWords(string[] words, int index, string currentLine, StringBuilder result)
@@ -112,11 +125,52 @@ namespace RateMyRecipe
             return WrapWords(words, index, "", result);
         }
 
-        public Rating Clone()
+        private static DateTime ConverToViennaTime(DateTime timeToConvert)
         {
-            return new Rating(RecipeId, UserId, Quality, Difficulty, Review, CookingTime);
+            DateTime convertedTime;
+
+            TimeZoneInfo targetTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Vienna");
+
+            convertedTime = TimeZoneInfo.ConvertTimeFromUtc(timeToConvert, targetTimeZone);
+
+            return convertedTime;
         }
 
+        private static string ConvertTimeToAgoText(DateTime utcTime)
+        {
+            DateTime normalizedUtc = DateTime.SpecifyKind(utcTime, DateTimeKind.Utc);
+            TimeSpan diff = DateTime.UtcNow - normalizedUtc;
 
+            if (diff.TotalSeconds < 0)
+                return "in der Zukunft";
+
+            if (diff.TotalSeconds < 60)
+                return FormatAgo(diff.TotalSeconds, "Sekunde", "Sekunden");
+
+            if (diff.TotalMinutes < 60)
+                return FormatAgo(diff.TotalMinutes, "Minute", "Minuten");
+
+            if (diff.TotalHours < 24)
+                return FormatAgo(diff.TotalHours, "Stunde", "Stunden");
+
+            if (diff.TotalDays < 7)
+                return FormatAgo(diff.TotalDays, "Tag", "Tagen");
+
+            if (diff.TotalDays < 30)
+                return FormatAgo(diff.TotalDays / 7, "Woche", "Wochen");
+
+            if (diff.TotalDays < 365)
+                return FormatAgo(diff.TotalDays / 30, "Monat", "Monaten");
+
+            return FormatAgo(diff.TotalDays / 365, "Jahr", "Jahren");
+        }
+
+        private static string FormatAgo(double rawValue, string singular, string plural)
+        {
+            int value = (int)rawValue;
+            string unit = value == 1 ? singular : plural;
+
+            return $"vor {value} {unit}";
+        }
     }
 }
