@@ -57,7 +57,7 @@ namespace RateMyRecipe
 
         public override string Describe()
         {
-            return $"Bewertung für Rezept {RecipeId}: {Review}";
+            return $"Bewertung für Rezept {RecipeId}:\n{WrapReview()}";
         }
 
         public string WrapReview()
@@ -114,9 +114,16 @@ namespace RateMyRecipe
 
         public Rating Clone()
         {
-            return new Rating(RecipeId, UserId, Quality, Difficulty, Review, CookingTime);
+            return new Rating(
+                Id,
+                RecipeId,
+                UserId,
+                Quality,
+                Difficulty,
+                Review,
+                CookingTime,
+                ChangedAtUtc);
         }
-
 
     }
 }

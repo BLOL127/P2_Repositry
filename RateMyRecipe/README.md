@@ -2,7 +2,7 @@
 ### Datenklasse 
 - B1: Furkan 
 
-	Status: Abgeschlossen
+	Status: abgeschlossen
 		
   Implementierte Klassen:
 
@@ -42,7 +42,7 @@
 ### Speichern und Laden 
 - B2: Oliver 
 
-    Status: Abgeschlossen
+    Status: abgeschlossen
 
     Implementierte Klassen:
     ```
@@ -58,7 +58,7 @@
 - B3: Am Schluss gemeinsam Releasen 
 - B4: Furkan 
  
- Status: Abgeschlossen
+ Status: abgeschlossen
 
   Implementierte:
 
@@ -90,20 +90,20 @@
 ### Bewertungen Verwalten
 - B5: Oliver 
   
-  Status: Abgeschlossen
+  Status: abgeschlossen
 ````
 Nutzer kann Rezepte nun bearbeiten (Zeile für Zeile) und Rezepte hinzufügen
 ````
 - B6: Oliver
 
-  Status: Abgeschlossen
+  Status: abgeschlossen
 ````
 Nutzer muss am anfang eine ID eingeben, alle Bewertung dieser ID können ausgegeben werden.
 Nutzer kann Bewertungen mithilfe der Guid löschen. (die IDs müssen auch übereinstimmen)
 ````
 - B7: Furkan
  
- Status: Abgeschlossen
+ Status: abgeschlossen
 
  Implementierte:
 
@@ -133,14 +133,14 @@ Testergebnis:
 ### Sortieren und Textumbruch
 - B8: Oliver
 
-Status: Abgeschlossen
+Status: abgeschlossen
 ````
 Die Methode SortByQuality() sotiert alle aktuellen Bewertungen und sotiert sie mithilfe von Swap<T>(ref a, ref b)
 und schreibt die sotierten Bewertungen zurück in ratings.txt
 ````
 - B9: Furkan
 
-Status: Abgeschlossen 
+Status: abgeschlossen 
 
 
 Implementierte:
@@ -172,6 +172,17 @@ Testergebnis:
              4 Unit Tests für B9 erfolgreich bestanden. 
 ### Anzeigen und Statistik
 - B10: Furkan 
+
+Status: abgeschlossen
+
+       IMenuAction-Schnittstelle implementiert
+       ListAction, ManageAction und UndoAction hinzugefügt
+       Menü auf die Verwendung der Action-Klassen umgestellt
+       Bestehende Menüfunktionen beibehalten
+       Undo- und Verlaufsfunktion aus B7 angepasst
+       README-Dokumentation aktualisiert
+
+
 - B11: Oliver
 - B12: Furkan 
 ### Integration 
