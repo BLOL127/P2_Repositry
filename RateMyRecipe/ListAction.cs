@@ -15,6 +15,8 @@ namespace RateMyRecipe
 
             int number = 1;
 
+            Console.WriteLine($"{"Nr.", -3}|{"Rezept Titel", -20}|{"Qualität", -19}|{"Kommentar"}");
+
             foreach (Rating rating in RatingsFile.RatingList)
             {
                 if (rating.UserId == userId)
@@ -30,7 +32,7 @@ namespace RateMyRecipe
                         }
                     }
 
-                    string review = rating.Review;
+                    string review = rating.WrapReview();
 
                     if (review.Length > 40)
                     {
@@ -38,7 +40,7 @@ namespace RateMyRecipe
                     }
 
                     Console.WriteLine(
-                        $"{number} | {recipeTitle} | {rating.Quality.Describe()} | {review}");
+                        $"{number, -3}|{recipeTitle, - 20}|{rating.Quality.Describe(), -19}|{review}");
 
                     number++;
                 }
