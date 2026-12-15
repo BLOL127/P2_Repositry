@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.Text;
 
 namespace RateMyRecipe
-{    public class Rating : Entity
-     {
+{
+    public class Rating : Entity
+    {
         public int RecipeId { get; private set; }
         public int UserId { get; private set; }
         public SchoolGrade Quality { get; private set; }
@@ -12,7 +13,7 @@ namespace RateMyRecipe
         public string Review { get; private set; }
         public int? CookingTime { get; private set; }
 
-        public Rating(int recipeId, int userId, SchoolGrade quality, SchoolGrade difficulty, string review, int? cookingTime) : base ()
+        public Rating(int recipeId, int userId, SchoolGrade quality, SchoolGrade difficulty, string review, int? cookingTime) : base()
         {
             if (string.IsNullOrWhiteSpace(review))
             {
@@ -57,6 +58,58 @@ namespace RateMyRecipe
         public override string Describe()
         {
             return $"Bewertung für Rezept {RecipeId}: {Review}";
+        }
+
+        public string WrapReview()
+        {
+            string[] words = Review.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            StringBuilder result = new StringBuilder();
+
+            return WrapWords(words, 0, "", result);
+        }
+
+        private static string WrapWords(string[] words, int index, string currentLine, StringBuilder result)
+        {
+            if (index >= words.Length)
+            {
+                if (currentLine.Length > 0)
+                {
+                    if (result.Length > 0)
+                        result.AppendLine();
+
+                    result.Append(currentLine);
+                }
+
+                return result.ToString();
+            }
+
+            string word = words[index];
+
+            if (currentLine.Length == 0)
+            {
+                if (word.Length > 60)
+                {
+                    if (result.Length > 0)
+                        result.AppendLine();
+
+                    result.Append(word);
+                    return WrapWords(words, index + 1, "", result);
+                }
+
+                return WrapWords(words, index + 1, word, result);
+            }
+
+            if (currentLine.Length + 1 + word.Length <= 60)
+            {
+                return WrapWords(words, index + 1, currentLine + " " + word, result);
+            }
+
+            if (result.Length > 0)
+                result.AppendLine();
+
+            result.Append(currentLine);
+
+            return WrapWords(words, index, "", result);
         }
 
         public Rating Clone()

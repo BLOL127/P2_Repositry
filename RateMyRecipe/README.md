@@ -122,6 +122,37 @@ Testergebnis:
 ### Sortieren und Textumbruch
 - B8: Oliver
 - B9: Furkan
+
+Status: Abgeschlossen 
+
+
+Implementierte:
+
+    Rekursive Methode WrapReview() zum Umbruch langer Reviews.
+
+    Begrenzung auf maximal 60 Zeichen pro Zeile.
+
+    Automatischer Zeilenumbruch an Leerzeichen.
+
+    Wörter werden beim Umbruch nicht getrennt.
+
+    Integration der Umbruchfunktion in die Describe()-Methode der Klasse Rating.
+
+Unit Tests:
+
+    Die Funktionen werden in der Testklasse UnitTestB9 getestet:
+
+    WrapReview_ShortReview_RemainsUnchanged: Überprüfung kurzer Reviews.
+
+    WrapReview_LongReview_CreatesNewLines: Überprüfung des Zeilenumbruchs.
+
+    WrapReview_LinesDoNotExceed60Characters: Überprüfung der maximalen Zeilenlänge.
+
+    WrapReview_DoesNotSplitWords: Überprüfung, dass Wörter nicht getrennt werden.
+
+Testergebnis:
+
+             4 Unit Tests für B9 erfolgreich bestanden. 
 ### Anzeigen und Statistik
 - B10: Furkan 
 - B11: Oliver
