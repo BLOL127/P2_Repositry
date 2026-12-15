@@ -192,6 +192,27 @@ Gibt "vor X Zeiteinheit" in der kleinsten ganzen Einheit an
 Beispiel: 70 Minuten -> 1 Stunde
 ````        
 - B12: Furkan 
+
+Status: abgeschlossen
+
+````
+Es wurde eine Statistikfunktion implementiert, welche alle vorhandenen Bewertungen auswertet.
+
+Die Auswertung erfolgt mithilfe eines zweidimensionalen Arrays int[5,5].
+
+Die Zeilen stellen die Qualität der Bewertungen dar (Note 1–5).
+
+Die Spalten stellen die Schwierigkeit der Bewertungen dar (Note 1–5).
+
+Jede Zelle enthält die Anzahl der Bewertungen für die jeweilige Kombination aus Qualität und Schwierigkeit.
+
+Es werden die Bewertungen aller Benutzer berücksichtigt.
+
+Die Statistik wird bei jedem Aufruf neu berechnet. Dadurch werden neu hinzugefügte und gelöschte Bewertungen automatisch berücksichtigt.
+
+Die Statistik kann über den Menüpunkt 11 – Statistik anzeigen aufgerufen werden.
+````
+
 ### Integration 
 - Alle Teile zusammenführen: Laden beim Start, Speichern nach jeder Änderung, Menü mit echter Logik.
 - Fehlerfälle durchspielen (siehe Abnahmetests); alle Unit Tests sind grün. 
