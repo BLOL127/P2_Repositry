@@ -72,7 +72,7 @@ namespace RateMyRecipe
 
             foreach (var rating in RatingList)
             {
-                Console.WriteLine($"User ID: {rating.UserId}\nRezept: {rating.RecipeId}\nBewertung: {rating.Quality}\nKommentar: {rating.Review}\n=====");
+                Console.WriteLine($"{rating.Describe()}");
             }
         }
 
@@ -84,7 +84,7 @@ namespace RateMyRecipe
             foreach (var rating in RatingList)
             {
                 if (rating.UserId == userId)
-                    Console.WriteLine($"Bewertungs ID: {rating.Id}\nUser ID: {rating.UserId}\nRezept: {rating.RecipeId}\nBewertung: {rating.Quality}\nKommentar: {rating.Review}\n=====");
+                    Console.WriteLine($"{rating.Describe()}");
             }
         }
 
@@ -232,6 +232,13 @@ namespace RateMyRecipe
             Write();
         }
 
+        public static string ToCsvLine(Rating rating)
+        {
+            string csvLine = $"{rating.Id};{rating.RecipeId};{rating.UserId};{rating.Quality.Value};{rating.Difficulty.Value};{rating.Review};{rating.CookingTime};{rating.ChangedAtUtc}";
+
+            return csvLine;
+        }
+
         private static bool DoesGuidExist(Guid idToCheck)
         {
             foreach (var rating in RatingList)
@@ -301,69 +308,6 @@ namespace RateMyRecipe
                 isValid = false;
 
             return isValid;
-        }
-
-        public static string ToCsvLine(Rating rating)
-        {
-            string csvLine = $"{rating.Id};{rating.RecipeId};{rating.UserId};{rating.Quality.Value};{rating.Difficulty.Value};{rating.Review};{rating.CookingTime};{rating.ChangedAtUtc}";
-
-            return csvLine;
-        }
-
-        public static void UndoLastChange()
-        {
-            if (!_undoStack.TryPop(out Rating previousRating))
-            {
-                Console.WriteLine("Keine Aktion zum Rückgängigmachen vorhanden.");
-                return;
-            }
-
-            for (int i = 0; i < RatingList.Count; i++)
-            {
-                if (RatingList[i].Id == previousRating.Id)
-                {
-                    RatingList.RemoveAt(i);
-                    Write();
-
-                    AddHistory($"Hinzufügen der Bewertung für Rezept {previousRating.RecipeId} rückgängig gemacht.");
-
-                    Console.WriteLine("Hinzufügen rückgängig gemacht.");
-                    return;
-                }
-            }
-
-            RatingList.Add(previousRating);
-            Write();
-
-            AddHistory($"Löschen der Bewertung für Rezept {previousRating.RecipeId} rückgängig gemacht.");
-
-            Console.WriteLine("Löschen rückgängig gemacht.");
-        }
-
-        private static void AddHistory(string action)
-        {
-            _history.Enqueue(action);
-
-            if (_history.Count > MaxHistory)
-            {
-                _history.Dequeue();
-            }
-        }
-
-        public static void ShowHistory()
-        {
-            Console.WriteLine("===== Verlauf =====");
-
-            if (_history.Count == 0)
-            {
-                Console.WriteLine("Noch keine Aktionen vorhanden.");
-                return;
-            }
-
-            foreach (string action in _history)
-            {
-                Console.WriteLine(action);
-            }
         }
     }
 }
