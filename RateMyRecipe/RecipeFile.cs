@@ -9,6 +9,7 @@ namespace RateMyRecipe
     {
         private static readonly string _path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "recipes.txt");
         public static List<Recipe> RecipeList = new List<Recipe>();
+        private static UndoStack<Recipe> _recipeUndoStack = new UndoStack<Recipe>();
         private static readonly string CsvFormat = "recipe_id;title;cooking_time;serving_size";
 
         public static void Read()
@@ -127,13 +128,14 @@ namespace RateMyRecipe
             {
                 if (id == recipe.RecipeId)
                 {
+                    _recipeUndoStack.Push(recipe.Clone());
                     if (!string.IsNullOrWhiteSpace(newTitle))
                         recipe.Title = newTitle;
                     if (newCookingTime != 0)
                         recipe.CookingTime = newCookingTime;
                     if (newServingSize != 0)
                         recipe.ServingSize = newServingSize;
-
+                    RatingsFile.RegisterRecipeEdit();
                     break;
                 }
             }
@@ -179,8 +181,12 @@ namespace RateMyRecipe
 
             } while (!validInput && servingSize < 0);
 
+            Recipe newRecipe = new Recipe(RecipeList.Count + 1, title, cookingTime, servingSize);
 
-            RecipeList.Add(new Recipe(RecipeList.Count + 1, title, cookingTime, servingSize));
+            RecipeList.Add(newRecipe);
+
+            RatingsFile.RegisterRecipeAdd(newRecipe.RecipeId);
+
 
             Write();
         }
@@ -228,6 +234,41 @@ namespace RateMyRecipe
                 isValid = false;
 
             return isValid;
+        }
+        public static void UndoLastRecipeEdit()
+        {
+            if (!_recipeUndoStack.TryPop(out Recipe oldRecipe))
+            {
+                Console.WriteLine("Es gibt keine Rezeptänderung zum Rückgängigmachen.");
+                return;
+            }
+
+            for (int i = 0; i < RecipeList.Count; i++)
+            {
+                if (RecipeList[i].RecipeId == oldRecipe.RecipeId)
+                {
+                    RecipeList[i] = oldRecipe;
+                    Write();
+                    Console.WriteLine("Die letzte Rezeptänderung wurde rückgängig gemacht.");
+                    return;
+                }
+            }
+
+            Console.WriteLine("Das Rezept konnte nicht gefunden werden.");
+        }
+        public static void UndoLastRecipeAdd()
+        {
+            if (RecipeList.Count == 0)
+            {
+                Console.WriteLine("Kein Rezept zum Entfernen vorhanden.");
+                return;
+            }
+
+            RecipeList.RemoveAt(RecipeList.Count - 1);
+
+            Write();
+
+            Console.WriteLine("Hinzufügen des Rezepts rückgängig gemacht.");
         }
     }
 }

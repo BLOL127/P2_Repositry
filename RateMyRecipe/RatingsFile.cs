@@ -15,6 +15,7 @@ namespace RateMyRecipe
 
         public static List<Rating> RatingList = new List<Rating>();
         private static UndoStack<Rating> _undoStack = new UndoStack<Rating>();
+        private static Stack<string> _undoOrder = new Stack<string>();
         private const int MaxHistory = 5;
         private static Queue<string> _history = new Queue<string>();
         public static void Read()
@@ -141,7 +142,7 @@ namespace RateMyRecipe
             {
                 review = Console.ReadLine()!.Trim();
 
-                if(string.IsNullOrWhiteSpace(review))
+                if (string.IsNullOrWhiteSpace(review))
                     Console.WriteLine("Bitte geben Sie etwas ein.");
 
             } while (string.IsNullOrWhiteSpace(review));
@@ -160,6 +161,7 @@ namespace RateMyRecipe
 
             RatingList.Add(newRating);
             _undoStack.Push(newRating.Clone());
+            _undoOrder.Push("RatingAdded");
             AddHistory($"Bewertung für Rezept {recipteId} hinzugefügt.");
 
             Write();
@@ -182,6 +184,8 @@ namespace RateMyRecipe
                     RatingList[i].UserId == userId)
                 {
                     _undoStack.Push(RatingList[i].Clone());
+                    _undoOrder.Push("RatingDeleted");
+
 
                     AddHistory($"Bewertung für Rezept {RatingList[i].RecipeId} gelöscht.");
 
@@ -281,8 +285,12 @@ namespace RateMyRecipe
 
             for (int i = 0; i < RatingList.Count; i++)
             {
-                if(editGuid == RatingList[i].Id)
+                if (editGuid == RatingList[i].Id)
                 {
+                    // Alten Zustand speichern
+                    _undoStack.Push(RatingList[i].Clone());
+                    _undoOrder.Push("RatingEdited");
+
                     if (newQuality != 0)
                         RatingList[i].Quality = new SchoolGrade(newQuality);
 
@@ -297,12 +305,21 @@ namespace RateMyRecipe
 
                     RatingList[i].ChangedAtUtc = DateTime.UtcNow;
 
+                    AddHistory($"Bewertung für Rezept {RatingList[i].RecipeId} bearbeitet.");
+
                     break;
                 }
             }
 
             Write();
         }
+
+        public static void RegisterRecipeEdit()
+        {
+            _undoOrder.Push("RecipeEdited");
+            AddHistory("Rezept bearbeitet.");
+        }
+
         public static int GetUserID()
         {
             bool validInput;
@@ -356,34 +373,80 @@ namespace RateMyRecipe
 
         public static void UndoLastChange(int userId)
         {
-            if (!_undoStack.TryPop(out Rating previousRating))
+            if (_undoOrder.Count == 0)
             {
                 Console.WriteLine("Keine Aktion zum Rückgängigmachen vorhanden.");
                 return;
             }
 
-            for (int i = 0; i < RatingList.Count; i++)
+            string lastAction = _undoOrder.Pop();
+
+            if (lastAction == "RecipeEdited")
             {
-                if (RatingList[i].Id == previousRating.Id)
-                {
-                    RatingList.RemoveAt(i);
-                    Write();
-
-                    AddHistory($"Hinzufügen der Bewertung für Rezept {previousRating.RecipeId} rückgängig gemacht.");
-
-                    Console.WriteLine("Hinzufügen rückgängig gemacht.");
-                    return;
-                }
+                RecipeFile.UndoLastRecipeEdit();
+                AddHistory("Rezeptänderung rückgängig gemacht.");
+                return;
             }
 
-            RatingList.Add(previousRating);
-            Write();
+            if (lastAction == "RecipeAdded")
+            {
+                RecipeFile.UndoLastRecipeAdd();
+                AddHistory("Hinzufügen des Rezepts rückgängig gemacht.");
+                return;
+            }
 
-            AddHistory($"Löschen der Bewertung für Rezept {previousRating.RecipeId} rückgängig gemacht.");
+            if (!_undoStack.TryPop(out Rating previousRating))
+            {
+                Console.WriteLine("Kein Rating zum Rückgängigmachen vorhanden.");
+                return;
+            }
 
-            Console.WriteLine("Löschen rückgängig gemacht.");
+            if (lastAction == "RatingAdded")
+            {
+                for (int i = 0; i < RatingList.Count; i++)
+                {
+                    if (RatingList[i].Id == previousRating.Id)
+                    {
+                        RatingList.RemoveAt(i);
+                        Write();
+
+                        AddHistory($"Hinzufügen der Bewertung für Rezept {previousRating.RecipeId} rückgängig gemacht.");
+                        Console.WriteLine("Hinzufügen rückgängig gemacht.");
+                        return;
+                    }
+                }
+            }
+            else if (lastAction == "RatingDeleted")
+            {
+                RatingList.Add(previousRating);
+                Write();
+
+                AddHistory($"Löschen der Bewertung für Rezept {previousRating.RecipeId} rückgängig gemacht.");
+                Console.WriteLine("Löschen rückgängig gemacht.");
+            }
+            else if (lastAction == "RatingEdited")
+            {
+                for (int i = 0; i < RatingList.Count; i++)
+                {
+                    if (RatingList[i].Id == previousRating.Id)
+                    {
+                        RatingList[i] = previousRating;
+                        Write();
+
+                        AddHistory($"Bearbeiten der Bewertung für Rezept {previousRating.RecipeId} rückgängig gemacht.");
+                        Console.WriteLine("Bearbeiten rückgängig gemacht.");
+                        return;
+                    }
+                }
+
+                RatingList.Add(previousRating);
+                Write();
+
+                AddHistory($"Löschen der Bewertung für Rezept {previousRating.RecipeId} rückgängig gemacht.");
+
+                Console.WriteLine("Löschen rückgängig gemacht.");
+            }
         }
-
         public static void ShowStatistics()
         {
             Read();
@@ -461,6 +524,11 @@ namespace RateMyRecipe
                 Console.WriteLine(action);
             }
         }
+        public static void RegisterRecipeAdd(int recipeId)
+        {
+            _undoOrder.Push("RecipeAdded");
+            AddHistory($"Rezept {recipeId} hinzugefügt.");
+        }
 
         private static void AddHistory(string action)
         {
@@ -523,7 +591,7 @@ namespace RateMyRecipe
 
         private static bool ContainsGuid(Guid guidToCheck)
         {
-            foreach(var rating in RatingList)
+            foreach (var rating in RatingList)
             {
                 if (rating.Id == guidToCheck)
                     return true;
