@@ -159,7 +159,7 @@ namespace RateMyRecipe
 
             } while (!validInput);
 
-            Console.Write("Bitte geben Sie die Kochzeit ein: ");
+            Console.Write("Bitte geben Sie die Kochzeit (in Minuten) ein: ");
             do
             {
                 validInput = int.TryParse(Console.ReadLine()!, out cookingTime);

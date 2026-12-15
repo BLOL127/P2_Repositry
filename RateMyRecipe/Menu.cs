@@ -44,6 +44,8 @@ namespace RateMyRecipe
 
                 string choice = Console.ReadLine() ?? "";
 
+                Console.WriteLine();
+
                 switch (choice)
                 {
                     case "1":

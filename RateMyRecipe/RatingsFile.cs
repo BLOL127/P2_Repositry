@@ -103,7 +103,10 @@ namespace RateMyRecipe
                 validInput = int.TryParse(Console.ReadLine()!, out recipteId);
 
                 if (!validInput || !RecipeFile.ContainsId(recipteId))
-                    Console.WriteLine("Errormeldung...");
+                {
+                    Console.WriteLine("Ein Rezept mit dieser ID existiert nicht.");
+                    return;
+                }
 
             } while (!validInput || recipteId < 0);
 
@@ -113,7 +116,7 @@ namespace RateMyRecipe
                 validInput = int.TryParse(Console.ReadLine()!, out quality);
 
                 if (!validInput)
-                    Console.WriteLine("Errormeldung...");
+                    Console.WriteLine("Ungültige Qualitätsnote");
 
                 if (!(quality > 0 && quality < 6))
                     validInput = false;
@@ -126,7 +129,7 @@ namespace RateMyRecipe
                 validInput = int.TryParse(Console.ReadLine()!, out difficulty);
 
                 if (!validInput)
-                    Console.WriteLine("Errormeldung...");
+                    Console.WriteLine("Ungültige Schwierigkeitsnote");
 
                 if (!(difficulty > 0 && difficulty < 6))
                     validInput = false;
@@ -137,15 +140,19 @@ namespace RateMyRecipe
             do
             {
                 review = Console.ReadLine()!.Trim();
+
+                if(string.IsNullOrWhiteSpace(review))
+                    Console.WriteLine("Bitte geben Sie etwas ein.");
+
             } while (string.IsNullOrWhiteSpace(review));
 
-            Console.Write("Bitte geben Sie Ihre Kochzeit ein: ");
+            Console.Write("Bitte geben Sie Ihre Kochzeit (in Minuten) ein: ");
             do
             {
                 validInput = int.TryParse(Console.ReadLine()!, out ownCookingTime);
 
                 if (!validInput)
-                    Console.WriteLine("Errormeldung...");
+                    Console.WriteLine("Ungültige Kochzeit");
 
             } while (!validInput || ownCookingTime <= 0);
 
@@ -255,7 +262,7 @@ namespace RateMyRecipe
             if (!string.IsNullOrWhiteSpace(userInput))
                 newReview = userInput;
 
-            Console.Write("Bitte geben Sie Ihre neue Kochzeit ein: ");
+            Console.Write("Bitte geben Sie Ihre neue Kochzeit (in Minuten) ein: ");
             do
             {
                 userInput = Console.ReadLine()!;
