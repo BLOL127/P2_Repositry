@@ -92,7 +92,7 @@ namespace RateMyRecipe
 
                     case "0":
                         running = false;
-                        Console.WriteLine("Programm wird beendet.");
+                        Console.WriteLine("Taste drücken zum beenden.");
                         break;
 
                     default:
@@ -100,6 +100,9 @@ namespace RateMyRecipe
                         break;
                 }
             }
+
+            Console.ReadKey();
+            Console.Clear();
         }
     }
 }

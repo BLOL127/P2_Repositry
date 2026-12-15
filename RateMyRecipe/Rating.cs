@@ -107,7 +107,7 @@ namespace RateMyRecipe
 
         public Rating Clone()
         {
-            return new Rating(RecipeId, UserId, Quality, Difficulty, Review, CookingTime);
+            return new Rating(Id ,RecipeId, UserId, Quality, Difficulty, Review, CookingTime, ChangedAtUtc);
         }
 
         private static string WrapWords(string[] words, int index, string currentLine, StringBuilder result)

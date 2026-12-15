@@ -239,7 +239,7 @@ namespace RateMyRecipe
             return csvLine;
         }
 
-        public static void UndoLastChange()
+        public static void UndoLastChange(int userId)
         {
             if (!_undoStack.TryPop(out Rating previousRating))
             {
