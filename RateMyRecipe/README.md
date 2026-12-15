@@ -132,8 +132,11 @@ Testergebnis:
     3 Unit Tests für B7 erfolgreich bestanden.
 ### Sortieren und Textumbruch
 - B8: Oliver
-````
 
+Status: Abgeschlossen
+````
+Die Methode SortByQuality() sotiert alle aktuellen Bewertungen und sotiert sie mithilfe von Swap<T>(ref a, ref b)
+und schreibt die sotierten Bewertungen zurück in ratings.txt
 ````
 - B9: Furkan
 ### Anzeigen und Statistik

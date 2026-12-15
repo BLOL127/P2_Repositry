@@ -15,7 +15,6 @@
 
             do
             {
-                Console.Clear();
                 Console.WriteLine();
                 Console.WriteLine("===== RateMyRecipe =====");
                 Console.WriteLine("1 - Deine Bewertungen anzeigen");
