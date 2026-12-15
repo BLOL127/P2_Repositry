@@ -71,11 +71,12 @@ namespace RateMyRecipe
         {
             Console.WriteLine("\n===== Bewertungen =====");
             Console.WriteLine("1 - Eigene Bewertungen anzeigen");
-            Console.WriteLine("2 - Bewertungsdetails anzeigen");
-            Console.WriteLine("3 - Bewertung hinzufügen");
-            Console.WriteLine("4 - Bewertung bearbeiten");
-            Console.WriteLine("5 - Bewertung löschen");
-            Console.WriteLine("6 - Bewertungen nach Qualität ausgeben");
+            Console.WriteLine("2 - Alle Bewertungen anzeigen");
+            Console.WriteLine("3 - Bewertungsdetails anzeigen");
+            Console.WriteLine("4 - Bewertung hinzufügen");
+            Console.WriteLine("5 - Bewertung bearbeiten");
+            Console.WriteLine("6 - Bewertung löschen");
+            Console.WriteLine("7 - Bewertungen nach Qualität ausgeben");
 
 
             string choice = Console.ReadLine() ?? "";
@@ -89,25 +90,30 @@ namespace RateMyRecipe
                     break;
 
                 case "2":
-                    _actions[1].Execute(_userId);
+                    RatingsFile.Read();
+                    RatingsFile.ListAllRatings();
                     break;
 
                 case "3":
-                    RatingsFile.Read();
-                    RatingsFile.EditRating(_userId);
+                    _actions[1].Execute(_userId);
                     break;
 
                 case "4":
                     RatingsFile.Read();
-                    RatingsFile.DeleteRating(_userId);
+                    RatingsFile.EditRating(_userId);
                     break;
 
                 case "5":
                     RatingsFile.Read();
-                    RatingsFile.AddRating(_userId);
+                    RatingsFile.DeleteRating(_userId);
                     break;
 
                 case "6":
+                    RatingsFile.Read();
+                    RatingsFile.AddRating(_userId);
+                    break;
+
+                case "7":
                     RatingsFile.SortByQuality();
                     RatingsFile.ListAllRatings();
                     break;
