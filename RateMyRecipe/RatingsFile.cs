@@ -377,7 +377,6 @@ namespace RateMyRecipe
             Console.WriteLine("Löschen rückgängig gemacht.");
         }
 
-
         public static void ShowStatistics()
         {
             Read();
@@ -418,16 +417,6 @@ namespace RateMyRecipe
             }
         }
 
-        private static void AddHistory(string action)
-        {
-            _history.Enqueue(action);
-
-            if (_history.Count > MaxHistory)
-            {
-                _history.Dequeue();
-            }
-        }
-
         public static void ShowHistory()
         {
             Console.WriteLine("===== Verlauf =====");
@@ -441,6 +430,16 @@ namespace RateMyRecipe
             foreach (string action in _history)
             {
                 Console.WriteLine(action);
+            }
+        }
+
+        private static void AddHistory(string action)
+        {
+            _history.Enqueue(action);
+
+            if (_history.Count > MaxHistory)
+            {
+                _history.Dequeue();
             }
         }
 
