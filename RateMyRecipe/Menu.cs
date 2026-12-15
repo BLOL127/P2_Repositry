@@ -92,17 +92,16 @@ namespace RateMyRecipe
 
                     case "0":
                         running = false;
-                        Console.WriteLine("Taste drücken zum beenden.");
+                        Console.WriteLine("Programm wird beendet.");
                         break;
 
                     default:
                         Console.WriteLine("Ungültige Eingabe!");
                         break;
                 }
-            }
 
-            Console.ReadKey();
-            Console.Clear();
+                Thread.Sleep(500);
+            }
         }
     }
 }

@@ -15,12 +15,13 @@ namespace RateMyRecipe
 
             int number = 1;
 
-            Console.WriteLine($"{"Nr.", -3}|{"Rezept Titel", -20}|{"Qualität", -19}|{"Kommentar",-10}|{"Letze Änderung"}");
-
             foreach (Rating rating in RatingsFile.RatingList)
             {
                 if (rating.UserId == userId)
                 {
+                    if(number == 1)
+                        Console.WriteLine($"{"Nr.",-3}|{"Rezept Titel",-20}|{"Qualität",-19}|{"Kommentar",-40}|{"Letze Änderung"}");
+
                     string recipeTitle = "Unbekanntes Rezept";
 
                     foreach (Recipe recipe in RecipeFile.RecipeList)

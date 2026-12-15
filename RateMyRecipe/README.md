@@ -185,12 +185,12 @@ Status: abgeschlossen
 
 - B11: Oliver
 
-  Status: Abgeschlossen
-  ````
-  Berechnet den Zeitunterschied zwischen der letzten Änderung und dem heutigen Datum.
-  Gibt "vor X Zeiteinheit" in der kleinsten ganzen Einheit an
-  Beispiel: 70 Minuten -> 1 Stunde
-  ````
+Status: Abgeschlossen
+````
+Berechnet den Zeitunterschied zwischen der letzten Änderung und dem heutigen Datum.
+Gibt "vor X Zeiteinheit" in der kleinsten ganzen Einheit an
+Beispiel: 70 Minuten -> 1 Stunde
+````        
 - B12: Furkan 
 ### Integration 
 - Alle Teile zusammenführen: Laden beim Start, Speichern nach jeder Änderung, Menü mit echter Logik.
