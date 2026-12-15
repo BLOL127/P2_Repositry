@@ -1,4 +1,7 @@
 ﻿## Aufgaben Verteilung für das Projekt "Rate My Recipe"
+
+Die Koch-Plattform „RateMyRecipe“ benötigt das Bewertungsmodul ihrer Rezeptverwaltung. Benutzerinnen und Benutzer sollen bestehende Rezepte bewerten und ihre eigenen Bewertungen ändern und löschen können. Die Anmeldung passiert in einem anderen Programmteil; der aktuelle Benutzer wird als Programm-Argument übergeben.
+
 ### Datenklasse 
 - B1: Furkan 
 
