@@ -169,7 +169,7 @@ namespace RateMyRecipe
 
             } while (!validInput && cookingTime < 0);
 
-            Console.Write("Bitte geben Sie die Portionsgröße ein: ");
+            Console.Write("Bitte geben Sie die Anzahl an Portionen ein: ");
             do
             {
                 validInput = int.TryParse(Console.ReadLine()!, out servingSize);

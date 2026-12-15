@@ -226,6 +226,7 @@ namespace RateMyRecipe
                 return;
 
             Console.WriteLine("Bei leerer Eingabe bleibt der alte Wert beibehalten.");
+
             Thread.Sleep(500);
 
             Console.Write("Bitte geben Sie die neue Qualität des Rezepts ein (1 - Sehr Gut, 5 - Nicht Genügend): ");
@@ -239,7 +240,7 @@ namespace RateMyRecipe
                 validInput = int.TryParse(userInput, out newQuality);
 
                 if (!validInput)
-                    Console.WriteLine("Errormeldung...");
+                    Console.WriteLine("Ungültige Note");
 
                 if (!(newQuality > 0 && newQuality < 6))
                     validInput = false;
@@ -257,7 +258,7 @@ namespace RateMyRecipe
                 validInput = int.TryParse(userInput, out newDifficulty);
 
                 if (!validInput)
-                    Console.WriteLine("Errormeldung...");
+                    Console.WriteLine("Ungültige Note");
 
                 if (!(newDifficulty > 0 && newDifficulty < 6))
                     validInput = false;
