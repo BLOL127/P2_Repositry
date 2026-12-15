@@ -400,27 +400,49 @@ namespace RateMyRecipe
 
             Console.WriteLine();
             Console.WriteLine("===== Statistik aller Bewertungen =====");
-            Console.WriteLine("Qualität / Schwierigkeit");
+            Console.WriteLine("Zellenwerte = Anzahl Bewertungen für (Qualität, Schwierigkeit)");
+            Console.WriteLine();
 
-            Console.Write("       ");
+            string leftPad = new string(' ', 13);
+
+            Console.WriteLine($"{leftPad}     Schwierigkeit (1-5)");
+            Console.WriteLine($"{leftPad}╔═════╦═════╦═════╦═════╦═════╗");
+            Console.Write($"{leftPad}║");
 
             for (int difficulty = 1; difficulty <= 5; difficulty++)
             {
-                Console.Write($"{difficulty,5}");
+                Console.Write($"  {difficulty}  ║");
             }
 
             Console.WriteLine();
 
+            Console.WriteLine("         ╔═══╬═════╬═════╬═════╬═════╬═════╣");
+
             for (int quality = 0; quality < 5; quality++)
             {
-                Console.Write($"{quality + 1,5}  |");
+                string leftLabel = quality switch
+                {
+                    1 => "Qualität ",
+                    2 => "(1 - 5)  ",
+                    _ => "         "
+                };
+
+                Console.Write($"{leftLabel}║ {quality + 1} ║");
 
                 for (int difficulty = 0; difficulty < 5; difficulty++)
                 {
-                    Console.Write($"{statistics[quality, difficulty],5}");
+                    Console.Write($" {statistics[quality, difficulty],2}  │");
                 }
-
                 Console.WriteLine();
+
+                if (quality < 4)
+                {
+                    Console.WriteLine("         ╠═══╬─────┼─────┼─────┼─────┼─────┤");
+                }
+                else
+                {
+                    Console.WriteLine("         ╚═══╩─────┴─────┴─────┴─────┴─────┘");
+                }
             }
         }
 
