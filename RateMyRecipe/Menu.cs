@@ -25,88 +25,38 @@ namespace RateMyRecipe
 
             while (running)
             {
-                Console.WriteLine();
                 Console.WriteLine("===== RateMyRecipe =====");
-                Console.WriteLine("1 - Deine Bewertungen anzeigen");
-                Console.WriteLine("2 - Bewertungsdetails anzeigen");
-                Console.WriteLine("3 - Bewertung bearbeiten");
-                Console.WriteLine("4 - Bewertung hinzufügen");
-                Console.WriteLine("5 - Bewertung löschen");
-                Console.WriteLine("6 - Bewertungen nach Qualität sortieren");
-                Console.WriteLine("7 - Rezepte anzeigen");
-                Console.WriteLine("8 - Rezept bearbeiten");
-                Console.WriteLine("9 - Rezept hinzufügen");
-                Console.WriteLine("10 - Qualität/Schwierigkeit Statistik");
-                Console.WriteLine("11 - Letzte Aktion rückgängig machen");
-                Console.WriteLine("12 - Verlauf anzeigen");
+                Console.WriteLine("1 - Bewertungen");
+                Console.WriteLine("2 - Rezepte");
+                Console.WriteLine("3 - Qualität/Schwierigkeit Statistik");
+                Console.WriteLine("4 - Aktionen");
                 Console.WriteLine("0 - Beenden");
                 Console.Write("Auswahl: ");
 
                 string choice = Console.ReadLine() ?? "";
 
-                Console.WriteLine();
-
                 switch (choice)
                 {
                     case "1":
-                        _actions[0].Execute(_userId);
+                        OpenRatingsMenu();
                         break;
 
                     case "2":
-                        _actions[1].Execute(_userId);
+                        OpenRecipeMenu();
                         break;
 
                     case "3":
-                        RatingsFile.Read();
-                        RatingsFile.EditRating(_userId);
-                        break;
-
-                    case "4":
-                        RatingsFile.Read();
-                        RatingsFile.AddRating(_userId);
-                        break;
-
-                    case "5":
-                        RatingsFile.Read();
-                        RatingsFile.DeleteRating(_userId);
-                        break;
-
-                    case "6":
-                        RatingsFile.SortByQuality();
-                        RatingsFile.ListAllRatings();
-                        break;
-
-                    case "7":
-                        RecipeFile.Read();
-                        RecipeFile.ListAllRecipes();
-                        break;
-
-                    case "8":
-                        RecipeFile.Read();
-                        RecipeFile.EditRecipe();
-                        break;
-
-                    case "9":
-                        RecipeFile.Read();
-                        RecipeFile.AddRecipe();
-                        break;
-
-                    case "10":
                         RatingsFile.ShowStatistics();
                         break;
 
-                    case "11":
-                        _actions[2].Execute(_userId);
-                        break;
-
-                    case "12":
-                        RatingsFile.ShowHistory();
+                    case "4":
+                        OpenActionLastMenu();
                         break;
 
                     case "0":
-                        running = false;
-                        Console.WriteLine("Programm wird beendet.");
-                        break;
+                        Console.WriteLine("Program wird beendet.");
+                        return;
+                
 
                     default:
                         Console.WriteLine("Ungültige Eingabe!");
@@ -114,6 +64,122 @@ namespace RateMyRecipe
                 }
 
                 Thread.Sleep(500);
+            }
+        }
+
+        private void OpenRatingsMenu()
+        {
+            Console.WriteLine("\n===== Bewertungen =====");
+            Console.WriteLine("1 - Eigene Bewertungen anzeigen");
+            Console.WriteLine("2 - Bewertungsdetails anzeigen");
+            Console.WriteLine("3 - Bewertung hinzufügen");
+            Console.WriteLine("4 - Bewertung bearbeiten");
+            Console.WriteLine("5 - Bewertung löschen");
+            Console.WriteLine("6 - Bewertungen nach Qualität ausgeben");
+
+
+            string choice = Console.ReadLine() ?? "";
+
+            Console.WriteLine();
+
+            switch (choice)
+            {
+                case "1":
+                    _actions[0].Execute(_userId);
+                    break;
+
+                case "2":
+                    _actions[1].Execute(_userId);
+                    break;
+
+                case "3":
+                    RatingsFile.Read();
+                    RatingsFile.EditRating(_userId);
+                    break;
+
+                case "4":
+                    RatingsFile.Read();
+                    RatingsFile.DeleteRating(_userId);
+                    break;
+
+                case "5":
+                    RatingsFile.Read();
+                    RatingsFile.AddRating(_userId);
+                    break;
+
+                case "6":
+                    RatingsFile.SortByQuality();
+                    RatingsFile.ListAllRatings();
+                    break;
+
+                default:
+                    Console.Clear();
+                    return;
+            }
+        }
+
+        private void OpenRecipeMenu()
+        {
+            Console.WriteLine("\n===== Rezepte =====");
+            Console.WriteLine("1 - Rezepte anzeigen");
+            Console.WriteLine("2 - Rezept bearbeiten");
+            Console.WriteLine("3 - Rezept hinzufügen");
+            Console.WriteLine("4 - Rezeptstatistik");
+
+            string choice = Console.ReadLine() ?? "";
+
+            Console.WriteLine();
+
+            switch (choice)
+            {
+                case "1":
+                    RecipeFile.Read();
+                    RecipeFile.ListAllRecipes();
+                    break;
+
+                case "2":
+                    RecipeFile.Read();
+                    RecipeFile.EditRecipe();
+                    break;
+
+                case "3":
+                    RecipeFile.Read();
+                    RecipeFile.AddRecipe();
+                    break;
+
+                case "4":
+                    RatingsFile.ShowStatistics();
+                    break;
+
+                default:
+                    Console.Clear();
+                    return;
+            }
+        }
+
+        private void OpenActionLastMenu()
+        {
+            Console.WriteLine("\n===== Aktionen =====");
+            Console.WriteLine("1 - Letzte Aktion rückgängig machen");
+            Console.WriteLine("2 - Aktionsverlauf");
+
+            string choice = Console.ReadLine() ?? "";
+
+            Console.WriteLine();
+
+            switch (choice)
+            {
+                case "1":
+                    _actions[2].Execute(_userId);
+                    break;
+
+                case "2":
+                    RatingsFile.ShowHistory();
+                    break;
+
+                default:
+                    Console.Clear();
+                    return;
             }
         }
     }

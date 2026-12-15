@@ -17,6 +17,7 @@ namespace RateMyRecipe
         private static UndoStack<Rating> _undoStack = new UndoStack<Rating>();
         private const int MaxHistory = 5;
         private static Queue<string> _history = new Queue<string>();
+        private static int AmountOfRatings = 0;
         public static void Read()
         {
             if (!File.Exists(_path))
@@ -97,6 +98,12 @@ namespace RateMyRecipe
             string review;
             int ownCookingTime;
 
+            if(AmountOfRatings >= 3)
+            {
+                Console.WriteLine("Sie können nicht mehr als 3 Bewertungen machen.");
+                return;
+            }
+
             Console.Write("Bitte geben Sie die ID des Rezepts ein, welches Sie bewerten wollen: ");
             do
             {
@@ -161,6 +168,7 @@ namespace RateMyRecipe
             RatingList.Add(newRating);
             _undoStack.Push(newRating.Clone());
             AddHistory($"Bewertung für Rezept {recipteId} hinzugefügt.");
+            AmountOfRatings++;
 
             Write();
         }
