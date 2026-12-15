@@ -191,6 +191,35 @@ namespace RateMyRecipe
             return userId;
         }
 
+        public static void SortByQuality()
+        {
+            Read();
+
+            for(int i = 0; i < RatingList.Count - 1; i++)
+            {
+                int tempBestIndex = i;
+
+                for(int j = i + 1; j < RatingList.Count; j++)
+                {
+                    if (RatingList[j].Quality.Value < RatingList[tempBestIndex].Quality.Value)
+                        tempBestIndex = j;
+                }
+
+                if(i != tempBestIndex)
+                {
+                    Rating a = RatingList[i];
+                    Rating b = RatingList[tempBestIndex];
+
+                    Swap<Rating>(ref a, ref b);
+
+                    RatingList[i] = a;
+                    RatingList[tempBestIndex] = b;
+                }
+            }
+
+            Write();
+        }
+
         private static bool DoesGuidExist(Guid idToCheck)
         {
             foreach(var rating in RatingList)
@@ -200,6 +229,13 @@ namespace RateMyRecipe
             }
 
             return false;
+        }
+
+        private static void Swap<T>(ref T a, ref T b)
+        {
+            T temp = a;
+            a = b;
+            b = temp;
         }
 
         private static bool CanConvertRating(string stringToConvert)
