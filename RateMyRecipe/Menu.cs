@@ -37,6 +37,7 @@ namespace RateMyRecipe
                 Console.WriteLine("8 - Rezept hinzufügen");
                 Console.WriteLine("9 - Letzte Aktion rückgängig machen");
                 Console.WriteLine("10 - Verlauf anzeigen");
+                Console.WriteLine("11 - Statistik anzeigen");
                 Console.WriteLine("0 - Beenden");
                 Console.Write("Auswahl: ");
 
@@ -88,6 +89,10 @@ namespace RateMyRecipe
 
                     case "10":
                         RatingsFile.ShowHistory();
+                        break;
+
+                    case "11":
+                        RatingsFile.ShowStatistics();
                         break;
 
                     case "0":

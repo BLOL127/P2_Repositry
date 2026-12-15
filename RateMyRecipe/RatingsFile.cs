@@ -269,6 +269,47 @@ namespace RateMyRecipe
             Console.WriteLine("Löschen rückgängig gemacht.");
         }
 
+
+        public static void ShowStatistics()
+        {
+            Read();
+
+            int[,] statistics = new int[5, 5];
+
+            foreach (Rating rating in RatingList)
+            {
+                int quality = rating.Quality.Value - 1;
+                int difficulty = rating.Difficulty.Value - 1;
+
+                statistics[quality, difficulty]++;
+            }
+
+            Console.WriteLine();
+            Console.WriteLine("===== Statistik aller Bewertungen =====");
+            Console.WriteLine("Qualität / Schwierigkeit");
+
+            Console.Write("       ");
+
+            for (int difficulty = 1; difficulty <= 5; difficulty++)
+            {
+                Console.Write($"{difficulty,5}");
+            }
+
+            Console.WriteLine();
+
+            for (int quality = 0; quality < 5; quality++)
+            {
+                Console.Write($"{quality + 1,5}  |");
+
+                for (int difficulty = 0; difficulty < 5; difficulty++)
+                {
+                    Console.Write($"{statistics[quality, difficulty],5}");
+                }
+
+                Console.WriteLine();
+            }
+        }
+
         private static void AddHistory(string action)
         {
             _history.Enqueue(action);
@@ -365,5 +406,6 @@ namespace RateMyRecipe
 
             return isValid;
         }
+
     }
 }
