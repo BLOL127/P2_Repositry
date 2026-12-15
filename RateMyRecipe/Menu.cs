@@ -96,6 +96,10 @@ namespace RateMyRecipe
                         RatingsFile.ShowHistory();
                         break;
 
+                    case "11":
+                        RatingsFile.ShowStatistics();
+                        break;
+
                     case "0":
                         running = false;
                         Console.WriteLine("Programm wird beendet.");
