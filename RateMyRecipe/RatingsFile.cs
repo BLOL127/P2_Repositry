@@ -239,6 +239,62 @@ namespace RateMyRecipe
             return csvLine;
         }
 
+        public static void UndoLastChange()
+        {
+            if (!_undoStack.TryPop(out Rating previousRating))
+            {
+                Console.WriteLine("Keine Aktion zum Rückgängigmachen vorhanden.");
+                return;
+            }
+
+            for (int i = 0; i < RatingList.Count; i++)
+            {
+                if (RatingList[i].Id == previousRating.Id)
+                {
+                    RatingList.RemoveAt(i);
+                    Write();
+
+                    AddHistory($"Hinzufügen der Bewertung für Rezept {previousRating.RecipeId} rückgängig gemacht.");
+
+                    Console.WriteLine("Hinzufügen rückgängig gemacht.");
+                    return;
+                }
+            }
+
+            RatingList.Add(previousRating);
+            Write();
+
+            AddHistory($"Löschen der Bewertung für Rezept {previousRating.RecipeId} rückgängig gemacht.");
+
+            Console.WriteLine("Löschen rückgängig gemacht.");
+        }
+
+        private static void AddHistory(string action)
+        {
+            _history.Enqueue(action);
+
+            if (_history.Count > MaxHistory)
+            {
+                _history.Dequeue();
+            }
+        }
+
+        public static void ShowHistory()
+        {
+            Console.WriteLine("===== Verlauf =====");
+
+            if (_history.Count == 0)
+            {
+                Console.WriteLine("Noch keine Aktionen vorhanden.");
+                return;
+            }
+
+            foreach (string action in _history)
+            {
+                Console.WriteLine(action);
+            }
+        }
+
         private static bool DoesGuidExist(Guid idToCheck)
         {
             foreach (var rating in RatingList)
