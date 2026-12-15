@@ -1,5 +1,5 @@
 id;recipe_id;user_id;quality;difficulty;review;own_cooking_time;changed_at_utc
-3eabedcb-baa8-4dd4-88bd-64072bcfbe01;1;2;1;5;Delicious! Best chocolate cake ever.;35;03.03.2024 19:56:57
+3eabedcb-baa8-4dd4-88bd-64072bcfbe01;1;2;5;5;Delicious! Best chocolate cake ever.;10;15.12.2026 11:16:35
 451b4cf3-6123-4df7-b656-af7229d4beef;2;2;1;1;These pancakes are amazing! Fluffy and delicious.;;21.04.2024 20:59:45
 5304317f-af42-412f-b838-b3268e944239;3;3;1;4;These muffins are amazing! Perfect texture and sweetness.;;08.02.2024 01:01:14
 ce177b4e-0837-48a3-9261-a7ab3aa2e4f9;5;5;1;5;Simple yet delicious salad. Love the combination of flavors.;;17.02.2024 22:10:43

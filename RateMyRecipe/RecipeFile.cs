@@ -5,7 +5,7 @@ using System.Threading.Channels;
 
 namespace RateMyRecipe
 {
-    public static  class RecipeFile
+    public static class RecipeFile
     {
         private static readonly string _path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "recipes.txt");
         public static List<Recipe> RecipeList = new List<Recipe>();
@@ -36,7 +36,7 @@ namespace RateMyRecipe
                         Console.ResetColor();
                         continue;
                     }
-                        
+
                 }
             }
         }
@@ -73,7 +73,7 @@ namespace RateMyRecipe
 
         public static void ListAllRecipes()
         {
-            foreach(var recipe in RecipeList)
+            foreach (var recipe in RecipeList)
             {
                 Console.WriteLine(recipe.Describe());
             }
@@ -85,14 +85,13 @@ namespace RateMyRecipe
             bool validInput;
 
             Console.Write("Bitte geben Sie die ID des Rezepts ein: ");
-            do
+            validInput = int.TryParse(Console.ReadLine()!, out id);
+
+            if (!validInput)
             {
-                validInput = int.TryParse(Console.ReadLine()!, out id);
-
-                if (!validInput)
-                    Console.WriteLine("Bitte geben Sie eine Zahl ein, die größer als 0 ist.");
-
-            } while (!validInput && id < 0);
+                Console.WriteLine("Bitte geben Sie eine Zahl ein, die größer als 0 ist.");
+                return;
+            }
 
 
             if (!ContainsId(id))
@@ -130,7 +129,7 @@ namespace RateMyRecipe
                 {
                     if (!string.IsNullOrWhiteSpace(newTitle))
                         recipe.Title = newTitle;
-                    if(newCookingTime != 0)
+                    if (newCookingTime != 0)
                         recipe.CookingTime = newCookingTime;
                     if (newServingSize != 0)
                         recipe.ServingSize = newServingSize;
@@ -142,7 +141,7 @@ namespace RateMyRecipe
             Write();
         }
 
-        public static void AddRecipe() 
+        public static void AddRecipe()
         {
             string title;
             int cookingTime;
@@ -155,7 +154,7 @@ namespace RateMyRecipe
                 title = Console.ReadLine()!.Trim();
                 validInput = !string.IsNullOrWhiteSpace(title);
 
-                if(!validInput)
+                if (!validInput)
                     Console.WriteLine("Ein Titel muss eingegeben werden.");
 
             } while (!validInput);
@@ -165,7 +164,7 @@ namespace RateMyRecipe
             {
                 validInput = int.TryParse(Console.ReadLine()!, out cookingTime);
 
-                if(!validInput)
+                if (!validInput)
                     Console.WriteLine("Bitte geben Sie eine Zahl ein, die größer als 0 ist.");
 
             } while (!validInput && cookingTime < 0);

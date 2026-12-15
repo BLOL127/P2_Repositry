@@ -7,12 +7,12 @@ namespace RateMyRecipe
 {
     public class Rating : Entity
     {
-        public int RecipeId { get; private set; }
-        public int UserId { get; private set; }
-        public SchoolGrade Quality { get; private set; }
-        public SchoolGrade Difficulty { get; private set; }
-        public string Review { get; private set; }
-        public int? CookingTime { get; private set; }
+        public int RecipeId;
+        public int UserId;
+        public SchoolGrade Quality;
+        public SchoolGrade Difficulty;
+        public string Review;
+        public int? CookingTime;
 
         public Rating(int recipeId, int userId, SchoolGrade quality, SchoolGrade difficulty, string review, int? cookingTime) : base()
         {

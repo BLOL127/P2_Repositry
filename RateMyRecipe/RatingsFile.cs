@@ -188,6 +188,114 @@ namespace RateMyRecipe
 
             Console.WriteLine("Bewertung nicht gefunden.");
         }
+
+        public static void EditRating(int userId)
+        {
+            string userInput;
+            bool validInput;
+            int newQuality = 0;
+            int newDifficulty = 0;
+            string newReview = "";
+            int newOwnCookingTime = 0;
+
+            Console.Write("Bitte geben Sie die Kommentar ID ein: ");
+            userInput = Console.ReadLine()!.Trim();
+
+            if (!Guid.TryParse(userInput, out Guid editGuid))
+            {
+                Console.WriteLine("Ungültige Kommentar ID.");
+                return;
+            }
+
+            if (!ContainsGuid(editGuid))
+                return;
+
+            Console.WriteLine("Bei leerer Eingabe bleibt der alte Wert beibehalten.");
+            Thread.Sleep(500);
+
+            Console.Write("Bitte geben Sie die neue Qualität des Rezepts ein (1 - Sehr Gut, 5 - Nicht Genügend): ");
+            do
+            {
+                userInput = Console.ReadLine()!;
+
+                if (string.IsNullOrWhiteSpace(userInput))
+                    break;
+
+                validInput = int.TryParse(userInput, out newQuality);
+
+                if (!validInput)
+                    Console.WriteLine("Errormeldung...");
+
+                if (!(newQuality > 0 && newQuality < 6))
+                    validInput = false;
+
+            } while (!validInput);
+
+            Console.Write("Bitte geben Sie die neue Schwierigkeit des Rezepts ein (1 - Sehr Gut, 5 - Nicht Genügend): ");
+            do
+            {
+                userInput = Console.ReadLine()!;
+
+                if (string.IsNullOrWhiteSpace(userInput))
+                    break;
+
+                validInput = int.TryParse(userInput, out newDifficulty);
+
+                if (!validInput)
+                    Console.WriteLine("Errormeldung...");
+
+                if (!(newDifficulty > 0 && newDifficulty < 6))
+                    validInput = false;
+
+            } while (!validInput);
+
+            Console.Write("Bitte geben Sie den neuen Kommentar ein: ");
+            userInput = Console.ReadLine()!;
+
+            if (!string.IsNullOrWhiteSpace(userInput))
+                newReview = userInput;
+
+            Console.Write("Bitte geben Sie Ihre neue Kochzeit ein: ");
+            do
+            {
+                userInput = Console.ReadLine()!;
+
+                validInput = int.TryParse(userInput, out newOwnCookingTime);
+
+                if (string.IsNullOrWhiteSpace(userInput))
+                    break;
+
+                if (!validInput)
+                    Console.WriteLine("Errormeldung...");
+
+            } while (!validInput || newOwnCookingTime <= 0);
+
+
+
+            for (int i = 0; i < RatingList.Count; i++)
+            {
+                if(editGuid == RatingList[i].Id)
+                {
+                    if (newQuality != 0)
+                        RatingList[i].Quality = new SchoolGrade(newQuality);
+
+                    if (newDifficulty != 0)
+                        RatingList[i].Difficulty = new SchoolGrade(newDifficulty);
+
+                    if (!string.IsNullOrWhiteSpace(newReview))
+                        RatingList[i].Review = newReview;
+
+                    if (newOwnCookingTime != 0)
+                        RatingList[i].CookingTime = newOwnCookingTime;
+
+                    RatingList[i].ChangedAtUtc = DateTime.UtcNow;
+
+                    break;
+                }
+            }
+
+            Write();
+        }
         public static int GetUserID()
         {
             bool validInput;
@@ -342,6 +450,17 @@ namespace RateMyRecipe
 
             RatingList.Add(new Rating(id, recipeId, userId, new SchoolGrade(quality), new SchoolGrade(difficulty), review, cookingTime, changedAtUtc));
             return true;
+        }
+
+        private static bool ContainsGuid(Guid guidToCheck)
+        {
+            foreach(var rating in RatingList)
+            {
+                if (rating.Id == guidToCheck)
+                    return true;
+            }
+
+            return false;
         }
 
         private static bool CheckIfValid(string[] properties)

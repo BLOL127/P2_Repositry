@@ -6,8 +6,8 @@ namespace RateMyRecipe
 {
     public abstract class Entity
     {
-        public Guid Id { get; private set; }
-        public DateTime ChangedAtUtc { get; private set; }
+        public Guid Id;
+        public DateTime ChangedAtUtc;
 
         public Entity()
         {
