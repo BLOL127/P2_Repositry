@@ -89,10 +89,14 @@
                                                             3 Tests für B4 (UnitTestB4)
 ### Bewertungen Verwalten
 - B5: Oliver 
+  
+  Status: Abgeschlossen
 ````
 Nutzer kann Rezepte nun bearbeiten (Zeile für Zeile) und Rezepte hinzufügen
 ````
 - B6: Oliver
+
+  Status: Abgeschlossen
 ````
 Nutzer muss am anfang eine ID eingeben, alle Bewertung dieser ID können ausgegeben werden.
 Nutzer kann Bewertungen mithilfe der Guid löschen. (die IDs müssen auch übereinstimmen)
@@ -128,6 +132,9 @@ Testergebnis:
     3 Unit Tests für B7 erfolgreich bestanden.
 ### Sortieren und Textumbruch
 - B8: Oliver
+````
+
+````
 - B9: Furkan
 ### Anzeigen und Statistik
 - B10: Furkan 
