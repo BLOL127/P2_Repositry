@@ -1,38 +1,45 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
-using System.Diagnostics.Metrics;
-using System.Runtime.CompilerServices;
-using System.Text;
+using System.IO;
+using System.Threading;
 
 namespace RateMyRecipe
 {
     public class RatingsFile
     {
-        private static readonly string _path = Path.Combine(AppContext.BaseDirectory, "ratings.txt");
-        private static readonly string CsvFormat = "id;recipe_id;user_id;quality;difficulty;review;own_cooking_time;changed_at_utc";
+        private static readonly string _path =
+            Path.Combine(AppContext.BaseDirectory, "ratings.txt");
+
+        private static readonly string _csvFormat =
+            "id;recipe_id;user_id;quality;difficulty;review;own_cooking_time;changed_at_utc";
 
         public static int UserID { get; private set; } = 0;
 
         public static List<Rating> RatingList = new List<Rating>();
-        private static UndoStack<Rating> _undoStack = new UndoStack<Rating>();
-        private static Stack<string> _undoOrder = new Stack<string>();
+
+        private static UndoStack<Rating> _ratingUndoStack =
+            new UndoStack<Rating>();
+
+        private static Stack<string> _undoActions = new Stack<string>();
+
         private const int MaxHistory = 5;
         private static Queue<string> _history = new Queue<string>();
+
         private static int _amountOfRatings = 0;
+
         public static void Read()
         {
             if (!File.Exists(_path))
                 throw new FileNotFoundException($"{_path} was not found!");
 
-            RecipeFile.Read();
             RatingList.Clear();
 
-            StreamReader sr = new StreamReader(_path);
-            int counter = 0;
-
-            using (sr)
+            using (StreamReader sr = new StreamReader(_path))
             {
                 sr.ReadLine();
+
+                int counter = 0;
 
                 while (!sr.EndOfStream)
                 {
@@ -44,172 +51,147 @@ namespace RateMyRecipe
                         Console.ForegroundColor = ConsoleColor.Red;
                         Console.WriteLine($"{counter}. Zeile war ungültig; Übersprungen.");
                         Console.ResetColor();
-                        continue;
                     }
                 }
             }
+
+
         }
 
         public static void Write()
         {
-            if (!File.Exists(_path))
-                throw new FileNotFoundException($"{_path} was not found!");
-
-            StreamWriter sw = new StreamWriter(_path);
-
-            using (sw)
+            using (StreamWriter sw = new StreamWriter(_path))
             {
-                sw.WriteLine(CsvFormat);
+                sw.WriteLine(_csvFormat);
 
-                foreach (var rating in RatingList)
-                {
+                foreach (Rating rating in RatingList)
                     sw.WriteLine(ToCsvLine(rating));
-                }
             }
-        }
 
-        public static void ListAllRatingsWithId()
-        {
-            int idToSearchFor;
-            bool validInput;
-            Console.Write("Bitte geben Sie die ID des Rezeptes ein, von dem Sie die Bewertungen sehen wollen: ");
-            do
-            {
-                validInput = int.TryParse(Console.ReadLine()!, out idToSearchFor);
-
-                if (!validInput || !RecipeFile.ContainsId(idToSearchFor))
-                {
-                    Console.WriteLine("Ein Rezept mit dieser ID existiert nicht.");
-                    return;
-                }
-
-            } while (!validInput || idToSearchFor < 0);
-
-
-            Read();
-
-            foreach (var rating in RatingList)
-            {
-                if(rating.RecipeId == idToSearchFor)
-                    Console.WriteLine($"{rating.Describe()}");
-            }
+            _amountOfRatings = RatingList.Count;
         }
 
         public static void ListAllRatings()
         {
             Read();
 
-            foreach(var rating in RatingList)
-            {
-                Console.WriteLine($"{rating.Describe()}");
-            }
+            foreach (Rating rating in RatingList)
+                Console.WriteLine(rating.Describe());
         }
 
         public static void ListOwnRatings(int userId)
         {
-            RecipeFile.Read();
             Read();
 
-            foreach (var rating in RatingList)
+            foreach (Rating rating in RatingList)
             {
                 if (rating.UserId == userId)
-                    Console.WriteLine($"{rating.Describe()}");
+                    Console.WriteLine(rating.Describe());
             }
         }
 
-        public static void AddRating(int userdId)
+        public static void ListAllRatingsWithId()
         {
-            bool validInput;
-            int recipteId;
-            int quality;
-            int difficulty;
-            string review;
-            int ownCookingTime;
+            Console.Write("Bitte geben Sie die Rezept-ID ein: ");
 
-            if(_amountOfRatings >= 3)
+            if (!int.TryParse(Console.ReadLine(), out int recipeId))
+            {
+                Console.WriteLine("Ungültige ID.");
+                return;
+            }
+
+            Read();
+
+            foreach (Rating rating in RatingList)
+            {
+                if (rating.RecipeId == recipeId)
+                    Console.WriteLine(rating.Describe());
+            }
+        }
+
+        public static void AddRating(int userId)
+        {
+            Read();
+
+            if (_amountOfRatings >= 3)
             {
                 Console.WriteLine("Sie können nicht mehr als 3 Bewertungen machen.");
                 return;
             }
 
-            Console.Write("Bitte geben Sie die ID des Rezepts ein, welches Sie bewerten wollen: ");
-            do
+            Console.Write("Bitte geben Sie die Rezept-ID ein: ");
+
+            if (!int.TryParse(Console.ReadLine(), out int recipeId) ||
+                recipeId <= 0)
             {
-                validInput = int.TryParse(Console.ReadLine()!, out recipteId);
+                Console.WriteLine("Ungültige Rezept-ID.");
+                return;
+            }
 
-                if (!validInput || !RecipeFile.ContainsId(recipteId))
-                {
-                    Console.WriteLine("Ein Rezept mit dieser ID existiert nicht.");
-                    return;
-                }
+            Console.Write("Qualität (1-5): ");
 
-            } while (!validInput || recipteId < 0);
-
-            Console.Write("Bitte geben Sie die Qualität des Rezepts ein (1 - Sehr Gut, 5 - Nicht Genügend): ");
-            do
+            if (!int.TryParse(Console.ReadLine(), out int quality) ||
+                quality < 1 || quality > 5)
             {
-                validInput = int.TryParse(Console.ReadLine()!, out quality);
+                Console.WriteLine("Ungültige Qualitätsnote.");
+                return;
+            }
 
-                if (!validInput)
-                    Console.WriteLine("Ungültige Qualitätsnote");
+            Console.Write("Schwierigkeit (1-5): ");
 
-                if (!(quality > 0 && quality < 6))
-                    validInput = false;
-
-            } while (!validInput);
-
-            Console.Write("Bitte geben Sie die Schwierigkeit des Rezepts ein (1 - Sehr Gut, 5 - Nicht Genügend): ");
-            do
+            if (!int.TryParse(Console.ReadLine(), out int difficulty) ||
+                difficulty < 1 || difficulty > 5)
             {
-                validInput = int.TryParse(Console.ReadLine()!, out difficulty);
+                Console.WriteLine("Ungültige Schwierigkeitsnote.");
+                return;
+            }
 
-                if (!validInput)
-                    Console.WriteLine("Ungültige Schwierigkeitsnote");
+            Console.Write("Kommentar: ");
+            string review = Console.ReadLine()!.Trim();
 
-                if (!(difficulty > 0 && difficulty < 6))
-                    validInput = false;
-
-            } while (!validInput);
-
-            Console.Write("Bitte geben Sie einen Kommentar ein: ");
-            do
+            if (string.IsNullOrWhiteSpace(review))
             {
-                review = Console.ReadLine()!.Trim();
+                Console.WriteLine("Bitte geben Sie einen Kommentar ein.");
+                return;
+            }
 
-                if (string.IsNullOrWhiteSpace(review))
-                    Console.WriteLine("Bitte geben Sie etwas ein.");
+            Console.Write("Kochzeit in Minuten: ");
 
-            } while (string.IsNullOrWhiteSpace(review));
-
-            Console.Write("Bitte geben Sie Ihre Kochzeit (in Minuten) ein: ");
-            do
+            if (!int.TryParse(Console.ReadLine(), out int cookingTime) ||
+                cookingTime <= 0)
             {
-                validInput = int.TryParse(Console.ReadLine()!, out ownCookingTime);
+                Console.WriteLine("Ungültige Kochzeit.");
+                return;
+            }
 
-                if (!validInput)
-                    Console.WriteLine("Ungültige Kochzeit");
-
-            } while (!validInput || ownCookingTime <= 0);
-
-            Rating newRating = new Rating(recipteId, userdId, new SchoolGrade(quality), new SchoolGrade(difficulty), review, ownCookingTime);
+            Rating newRating = new Rating(
+                recipeId,
+                userId,
+                new SchoolGrade(quality),
+                new SchoolGrade(difficulty),
+                review,
+                cookingTime);
 
             RatingList.Add(newRating);
-            _undoStack.Push(newRating.Clone());
-            _undoOrder.Push("RatingAdded");
-            AddHistory($"Bewertung für Rezept {recipteId} hinzugefügt.");
-            _amountOfRatings++;
+
+            _ratingUndoStack.Push(newRating.Clone());
+            _undoActions.Push("Added");
+
+            AddHistory($"Bewertung für Rezept {recipeId} hinzugefügt.");
 
             Write();
         }
 
         public static void DeleteRating(int userId)
         {
-            Console.Write("Bitte geben Sie die Kommentar ID ein: ");
-            string userInput = Console.ReadLine()!.Trim();
+            Read();
 
-            if (!Guid.TryParse(userInput, out Guid deletionGuid))
+            Console.Write("Bitte geben Sie die Kommentar-ID ein: ");
+            string input = Console.ReadLine()!.Trim();
+
+            if (!Guid.TryParse(input, out Guid deletionGuid))
             {
-                Console.WriteLine("Ungültige Kommentar ID.");
+                Console.WriteLine("Ungültige Kommentar-ID.");
                 return;
             }
 
@@ -218,19 +200,17 @@ namespace RateMyRecipe
                 if (RatingList[i].Id == deletionGuid &&
                     RatingList[i].UserId == userId)
                 {
-                    _undoStack.Push(RatingList[i].Clone());
-                    _undoOrder.Push("RatingDeleted");
+                    Rating deletedRating = RatingList[i].Clone();
 
+                    _ratingUndoStack.Push(deletedRating);
+                    _undoActions.Push("Deleted");
 
-                    AddHistory($"Bewertung für Rezept {RatingList[i].RecipeId} gelöscht.");
+                    AddHistory($"Bewertung für Rezept {deletedRating.RecipeId} gelöscht.");
 
                     RatingList.RemoveAt(i);
                     Write();
 
                     Console.WriteLine("Bewertung gelöscht.");
-                    if(_amountOfRatings > 0)
-                        _amountOfRatings--;
-
                     return;
                 }
             }
@@ -240,123 +220,176 @@ namespace RateMyRecipe
 
         public static void EditRating(int userId)
         {
-            string userInput;
-            bool validInput;
-            int newQuality = 0;
-            int newDifficulty = 0;
-            string newReview = "";
-            int newOwnCookingTime = 0;
+            Read();
 
-            Console.Write("Bitte geben Sie die Kommentar ID ein: ");
-            userInput = Console.ReadLine()!.Trim();
+            Console.Write("Bitte geben Sie die Kommentar-ID ein: ");
+            string input = Console.ReadLine()!.Trim();
 
-            if (!Guid.TryParse(userInput, out Guid editGuid))
+            if (!Guid.TryParse(input, out Guid editGuid))
             {
-                Console.WriteLine("Ungültige Kommentar ID.");
+                Console.WriteLine("Ungültige Kommentar-ID.");
                 return;
             }
 
-            if (!ContainsGuid(editGuid))
-                return;
-
-            Console.WriteLine("Bei leerer Eingabe bleibt der alte Wert beibehalten.");
-
-            Thread.Sleep(500);
-
-            Console.Write("Bitte geben Sie die neue Qualität des Rezepts ein (1 - Sehr Gut, 5 - Nicht Genügend): ");
-            do
-            {
-                userInput = Console.ReadLine()!;
-
-                if (string.IsNullOrWhiteSpace(userInput))
-                    break;
-
-                validInput = int.TryParse(userInput, out newQuality);
-
-                if (!validInput)
-                    Console.WriteLine("Ungültige Note");
-
-                if (!(newQuality > 0 && newQuality < 6))
-                    validInput = false;
-
-            } while (!validInput);
-
-            Console.Write("Bitte geben Sie die neue Schwierigkeit des Rezepts ein (1 - Sehr Gut, 5 - Nicht Genügend): ");
-            do
-            {
-                userInput = Console.ReadLine()!;
-
-                if (string.IsNullOrWhiteSpace(userInput))
-                    break;
-
-                validInput = int.TryParse(userInput, out newDifficulty);
-
-                if (!validInput)
-                    Console.WriteLine("Ungültige Note");
-
-                if (!(newDifficulty > 0 && newDifficulty < 6))
-                    validInput = false;
-
-            } while (!validInput);
-
-            Console.Write("Bitte geben Sie den neuen Kommentar ein: ");
-            userInput = Console.ReadLine()!;
-
-            if (!string.IsNullOrWhiteSpace(userInput))
-                newReview = userInput;
-
-            Console.Write("Bitte geben Sie Ihre neue Kochzeit (in Minuten) ein: ");
-            do
-            {
-                userInput = Console.ReadLine()!;
-
-                validInput = int.TryParse(userInput, out newOwnCookingTime);
-
-                if (string.IsNullOrWhiteSpace(userInput))
-                    break;
-
-                if (!validInput)
-                    Console.WriteLine("Errormeldung...");
-
-            } while (!validInput || newOwnCookingTime <= 0);
-
-
+            int index = -1;
 
             for (int i = 0; i < RatingList.Count; i++)
             {
-                if (editGuid == RatingList[i].Id)
+                if (RatingList[i].Id == editGuid &&
+                    RatingList[i].UserId == userId)
                 {
-                    // Alten Zustand speichern
-                    _undoStack.Push(RatingList[i].Clone());
-                    _undoOrder.Push("RatingEdited");
-
-                    if (newQuality != 0)
-                        RatingList[i].Quality = new SchoolGrade(newQuality);
-
-                    if (newDifficulty != 0)
-                        RatingList[i].Difficulty = new SchoolGrade(newDifficulty);
-
-                    if (!string.IsNullOrWhiteSpace(newReview))
-                        RatingList[i].Review = newReview;
-
-                    if (newOwnCookingTime != 0)
-                        RatingList[i].CookingTime = newOwnCookingTime;
-
-                    RatingList[i].ChangedAtUtc = DateTime.UtcNow;
-
-                    AddHistory($"Bewertung für Rezept {RatingList[i].RecipeId} bearbeitet.");
-
+                    index = i;
                     break;
                 }
             }
 
+            if (index == -1)
+            {
+                Console.WriteLine("Bewertung nicht gefunden.");
+                return;
+            }
+
+            Rating rating = RatingList[index];
+
+            Console.WriteLine("Bei leerer Eingabe bleibt der alte Wert erhalten.");
+
+            Console.Write("Neue Qualität (1-5): ");
+            string qualityInput = Console.ReadLine()!;
+            int newQuality = 0;
+
+            if (!string.IsNullOrWhiteSpace(qualityInput))
+            {
+                if (!int.TryParse(qualityInput, out newQuality) ||
+                    newQuality < 1 || newQuality > 5)
+                {
+                    Console.WriteLine("Ungültige Qualitätsnote.");
+                    return;
+                }
+            }
+
+            Console.Write("Neue Schwierigkeit (1-5): ");
+            string difficultyInput = Console.ReadLine()!;
+            int newDifficulty = 0;
+
+            if (!string.IsNullOrWhiteSpace(difficultyInput))
+            {
+                if (!int.TryParse(difficultyInput, out newDifficulty) ||
+                    newDifficulty < 1 || newDifficulty > 5)
+                {
+                    Console.WriteLine("Ungültige Schwierigkeitsnote.");
+                    return;
+                }
+            }
+
+            Console.Write("Neuer Kommentar: ");
+            string newReview = Console.ReadLine()!;
+
+            Console.Write("Neue Kochzeit: ");
+            string timeInput = Console.ReadLine()!;
+            int newCookingTime = 0;
+
+            if (!string.IsNullOrWhiteSpace(timeInput))
+            {
+                if (!int.TryParse(timeInput, out newCookingTime) ||
+                    newCookingTime <= 0)
+                {
+                    Console.WriteLine("Ungültige Kochzeit.");
+                    return;
+                }
+            }
+
+            bool changed = newQuality != 0 ||
+                           newDifficulty != 0 ||
+                           !string.IsNullOrWhiteSpace(newReview) ||
+                           newCookingTime != 0;
+
+            if (!changed)
+            {
+                Console.WriteLine("Es wurden keine Änderungen vorgenommen.");
+                return;
+            }
+
+            _ratingUndoStack.Push(rating.Clone());
+            _undoActions.Push("Edited");
+
+            if (newQuality != 0)
+                rating.Quality = new SchoolGrade(newQuality);
+
+            if (newDifficulty != 0)
+                rating.Difficulty = new SchoolGrade(newDifficulty);
+
+            if (!string.IsNullOrWhiteSpace(newReview))
+                rating.Review = newReview;
+
+            if (newCookingTime != 0)
+                rating.CookingTime = newCookingTime;
+
+            rating.ChangedAtUtc = DateTime.UtcNow;
+
+            AddHistory($"Bewertung für Rezept {rating.RecipeId} bearbeitet.");
+
             Write();
         }
 
-        public static void RegisterRecipeEdit()
+        public static void UndoLastChange(int userId)
         {
-            _undoOrder.Push("RecipeEdited");
-            AddHistory("Rezept bearbeitet.");
+            if (!_undoActions.TryPop(out string action))
+            {
+                Console.WriteLine("Keine Ratingaktion zum Rückgängigmachen vorhanden.");
+                return;
+            }
+
+            if (!_ratingUndoStack.TryPop(out Rating previousRating))
+            {
+                Console.WriteLine("Kein Rating-Snapshot vorhanden.");
+                return;
+            }
+
+            if (action == "Added")
+            {
+                for (int i = 0; i < RatingList.Count; i++)
+                {
+                    if (RatingList[i].Id == previousRating.Id &&
+                        previousRating.UserId == userId)
+                    {
+                        RatingList.RemoveAt(i);
+                        Write();
+
+                        AddHistory("Hinzufügen einer Bewertung rückgängig gemacht.");
+                        Console.WriteLine("Hinzufügen rückgängig gemacht.");
+                        return;
+                    }
+                }
+            }
+            else if (action == "Deleted")
+            {
+                if (previousRating.UserId == userId)
+                {
+                    RatingList.Add(previousRating);
+                    Write();
+
+                    AddHistory("Löschen einer Bewertung rückgängig gemacht.");
+                    Console.WriteLine("Löschen rückgängig gemacht.");
+                }
+            }
+            else if (action == "Edited")
+            {
+                for (int i = 0; i < RatingList.Count; i++)
+                {
+                    if (RatingList[i].Id == previousRating.Id &&
+                        previousRating.UserId == userId)
+                    {
+                        RatingList[i] = previousRating;
+                        Write();
+
+                        AddHistory("Bearbeiten einer Bewertung rückgängig gemacht.");
+                        Console.WriteLine("Bearbeiten rückgängig gemacht.");
+                        return;
+                    }
+                }
+
+                Console.WriteLine("Die Bewertung wurde nicht gefunden.");
+            }
         }
 
         public static int GetUserID()
@@ -364,10 +397,11 @@ namespace RateMyRecipe
             bool validInput;
             int userId = 0;
 
-            Console.WriteLine("Bitte geben Sie ihre ID ein.");
+            Console.WriteLine("Bitte geben Sie Ihre ID ein.");
+
             do
             {
-                validInput = int.TryParse(Console.ReadLine()!, out userId);
+                validInput = int.TryParse(Console.ReadLine(), out userId);
 
             } while (!validInput || userId < 0);
 
@@ -380,23 +414,20 @@ namespace RateMyRecipe
 
             for (int i = 0; i < RatingList.Count - 1; i++)
             {
-                int tempBestIndex = i;
+                int bestIndex = i;
 
                 for (int j = i + 1; j < RatingList.Count; j++)
                 {
-                    if (RatingList[j].Quality.Value < RatingList[tempBestIndex].Quality.Value)
-                        tempBestIndex = j;
+                    if (RatingList[j].Quality.Value <
+                        RatingList[bestIndex].Quality.Value)
+                        bestIndex = j;
                 }
 
-                if (i != tempBestIndex)
+                if (i != bestIndex)
                 {
-                    Rating a = RatingList[i];
-                    Rating b = RatingList[tempBestIndex];
-
-                    Swap<Rating>(ref a, ref b);
-
-                    RatingList[i] = a;
-                    RatingList[tempBestIndex] = b;
+                    Rating temp = RatingList[i];
+                    RatingList[i] = RatingList[bestIndex];
+                    RatingList[bestIndex] = temp;
                 }
             }
 
@@ -409,23 +440,20 @@ namespace RateMyRecipe
 
             for (int i = 0; i < RatingList.Count - 1; i++)
             {
-                int tempBestIndex = i;
+                int bestIndex = i;
 
                 for (int j = i + 1; j < RatingList.Count; j++)
                 {
-                    if (RatingList[j].ChangedAtUtc > RatingList[tempBestIndex].ChangedAtUtc)
-                        tempBestIndex = j;
+                    if (RatingList[j].ChangedAtUtc >
+                        RatingList[bestIndex].ChangedAtUtc)
+                        bestIndex = j;
                 }
 
-                if (i != tempBestIndex)
+                if (i != bestIndex)
                 {
-                    Rating a = RatingList[i];
-                    Rating b = RatingList[tempBestIndex];
-
-                    Swap<Rating>(ref a, ref b);
-
-                    RatingList[i] = a;
-                    RatingList[tempBestIndex] = b;
+                    Rating temp = RatingList[i];
+                    RatingList[i] = RatingList[bestIndex];
+                    RatingList[bestIndex] = temp;
                 }
             }
 
@@ -434,87 +462,11 @@ namespace RateMyRecipe
 
         public static string ToCsvLine(Rating rating)
         {
-            string csvLine = $"{rating.Id};{rating.RecipeId};{rating.UserId};{rating.Quality.Value};{rating.Difficulty.Value};{rating.Review};{rating.CookingTime};{rating.ChangedAtUtc}";
-
-            return csvLine;
+            return $"{rating.Id};{rating.RecipeId};{rating.UserId};" +
+                   $"{rating.Quality.Value};{rating.Difficulty.Value};" +
+                   $"{rating.Review};{rating.CookingTime};{rating.ChangedAtUtc}";
         }
 
-        public static void UndoLastChange(int userId)
-        {
-            if (_undoOrder.Count == 0)
-            {
-                Console.WriteLine("Keine Aktion zum Rückgängigmachen vorhanden.");
-                return;
-            }
-
-            string lastAction = _undoOrder.Pop();
-
-            if (lastAction == "RecipeEdited")
-            {
-                RecipeFile.UndoLastRecipeEdit();
-                AddHistory("Rezeptänderung rückgängig gemacht.");
-                return;
-            }
-
-            if (lastAction == "RecipeAdded")
-            {
-                RecipeFile.UndoLastRecipeAdd();
-                AddHistory("Hinzufügen des Rezepts rückgängig gemacht.");
-                return;
-            }
-
-            if (!_undoStack.TryPop(out Rating previousRating))
-            {
-                Console.WriteLine("Kein Rating zum Rückgängigmachen vorhanden.");
-                return;
-            }
-
-            if (lastAction == "RatingAdded")
-            {
-                for (int i = 0; i < RatingList.Count; i++)
-                {
-                    if (RatingList[i].Id == previousRating.Id)
-                    {
-                        RatingList.RemoveAt(i);
-                        Write();
-
-                        AddHistory($"Hinzufügen der Bewertung für Rezept {previousRating.RecipeId} rückgängig gemacht.");
-                        Console.WriteLine("Hinzufügen rückgängig gemacht.");
-                        return;
-                    }
-                }
-            }
-            else if (lastAction == "RatingDeleted")
-            {
-                RatingList.Add(previousRating);
-                Write();
-
-                AddHistory($"Löschen der Bewertung für Rezept {previousRating.RecipeId} rückgängig gemacht.");
-                Console.WriteLine("Löschen rückgängig gemacht.");
-            }
-            else if (lastAction == "RatingEdited")
-            {
-                for (int i = 0; i < RatingList.Count; i++)
-                {
-                    if (RatingList[i].Id == previousRating.Id)
-                    {
-                        RatingList[i] = previousRating;
-                        Write();
-
-                        AddHistory($"Bearbeiten der Bewertung für Rezept {previousRating.RecipeId} rückgängig gemacht.");
-                        Console.WriteLine("Bearbeiten rückgängig gemacht.");
-                        return;
-                    }
-                }
-
-                RatingList.Add(previousRating);
-                Write();
-
-                AddHistory($"Löschen der Bewertung für Rezept {previousRating.RecipeId} rückgängig gemacht.");
-
-                Console.WriteLine("Löschen rückgängig gemacht.");
-            }
-        }
         public static void ShowStatistics()
         {
             Read();
@@ -534,52 +486,28 @@ namespace RateMyRecipe
             Console.WriteLine("Zellenwerte = Anzahl Bewertungen für (Qualität, Schwierigkeit)");
             Console.WriteLine();
 
-            string leftPad = new string(' ', 13);
+            Console.Write("             Schwierigkeit  ");
 
-            Console.WriteLine($"{leftPad}     Schwierigkeit (1-5)");
-            Console.WriteLine($"{leftPad}╔═════╦═════╦═════╦═════╦═════╗");
-            Console.Write($"{leftPad}║");
-
-            for (int difficulty = 1; difficulty <= 5; difficulty++)
-            {
-                Console.Write($"  {difficulty}  ║");
-            }
+            for (int i = 1; i <= 5; i++)
+                Console.Write($"{i,5}");
 
             Console.WriteLine();
-
-            Console.WriteLine("         ╔═══╬═════╬═════╬═════╬═════╬═════╣");
+            Console.WriteLine("             --------------------------------");
 
             for (int quality = 0; quality < 5; quality++)
             {
-                string leftLabel = quality switch
-                {
-                    1 => "Qualität ",
-                    2 => "(1 - 5)  ",
-                    _ => "         "
-                };
-
-                Console.Write($"{leftLabel}║ {quality + 1} ║");
+                Console.Write($"Qualität {quality + 1}  ");
 
                 for (int difficulty = 0; difficulty < 5; difficulty++)
-                {
-                    Console.Write($" {statistics[quality, difficulty],2}  │");
-                }
-                Console.WriteLine();
+                    Console.Write($"{statistics[quality, difficulty],5}");
 
-                if (quality < 4)
-                {
-                    Console.WriteLine("         ╠═══╬─────┼─────┼─────┼─────┼─────┤");
-                }
-                else
-                {
-                    Console.WriteLine("         ╚═══╩─────┴─────┴─────┴─────┴─────┘");
-                }
+                Console.WriteLine();
             }
         }
 
         public static void ShowHistory()
         {
-            Console.WriteLine("===== Verlauf =====");
+            Console.WriteLine("===== Ratingverlauf =====");
 
             if (_history.Count == 0)
             {
@@ -588,14 +516,7 @@ namespace RateMyRecipe
             }
 
             foreach (string action in _history)
-            {
                 Console.WriteLine(action);
-            }
-        }
-        public static void RegisterRecipeAdd(int recipeId)
-        {
-            _undoOrder.Push("RecipeAdded");
-            AddHistory($"Rezept {recipeId} hinzugefügt.");
         }
 
         private static void AddHistory(string action)
@@ -603,92 +524,55 @@ namespace RateMyRecipe
             _history.Enqueue(action);
 
             if (_history.Count > MaxHistory)
-            {
                 _history.Dequeue();
-            }
         }
 
-        private static bool DoesGuidExist(Guid idToCheck)
+        private static bool CanConvertRating(string line)
         {
-            foreach (var rating in RatingList)
-            {
-                if (idToCheck == rating.Id)
-                    return true;
-            }
-
-            return false;
-        }
-
-        private static void Swap<T>(ref T a, ref T b)
-        {
-            T temp = a;
-            a = b;
-            b = temp;
-        }
-
-        private static bool CanConvertRating(string stringToConvert)
-        {
-            string[] properties = stringToConvert.Split(";");
+            string[] properties = line.Split(';');
 
             if (properties.Length != 8)
                 return false;
 
-            if (!CheckIfValid(properties))
+            if (!Guid.TryParse(properties[0], out Guid id))
                 return false;
 
-            Guid id = Guid.Parse(properties[0]);
-            int recipeId = int.Parse(properties[1]);
-            int userId = int.Parse(properties[2]);
-            int quality = int.Parse(properties[3]);
-            int difficulty = int.Parse(properties[4]);
-            string review = properties[5];
+            if (!int.TryParse(properties[1], out int recipeId))
+                return false;
+
+            if (!int.TryParse(properties[2], out int userId))
+                return false;
+
+            if (!int.TryParse(properties[3], out int quality) ||
+                quality < 1 || quality > 5)
+                return false;
+
+            if (!int.TryParse(properties[4], out int difficulty) ||
+                difficulty < 1 || difficulty > 5)
+                return false;
+
+            if (string.IsNullOrWhiteSpace(properties[5]))
+                return false;
+
             int? cookingTime = null;
-            DateTime changedAtUtc = DateTime.Parse(properties[7]);
-
-            if (!RecipeFile.ContainsId(recipeId))
-                return false;
 
             if (int.TryParse(properties[6], out int time))
                 cookingTime = time;
 
-            review = properties[5];
+            if (!DateTime.TryParse(properties[7], out DateTime changedAtUtc))
+                return false;
 
-            RatingList.Add(new Rating(id, recipeId, userId, new SchoolGrade(quality), new SchoolGrade(difficulty), review, cookingTime, changedAtUtc));
+            RatingList.Add(new Rating(
+                id,
+                recipeId,
+                userId,
+                new SchoolGrade(quality),
+                new SchoolGrade(difficulty),
+                properties[5],
+                cookingTime,
+                changedAtUtc));
+
             return true;
         }
-
-        private static bool ContainsGuid(Guid guidToCheck)
-        {
-            foreach (var rating in RatingList)
-            {
-                if (rating.Id == guidToCheck)
-                    return true;
-            }
-
-            return false;
-        }
-
-        private static bool CheckIfValid(string[] properties)
-        {
-            bool isValid = true;
-
-            if (!Guid.TryParse(properties[0], out Guid id))
-                isValid = false;
-            if (!int.TryParse(properties[1], out int recipeId))
-                isValid = false;
-            if (!int.TryParse(properties[2], out int userId))
-                isValid = false;
-            if (!int.TryParse(properties[3], out int quality))
-                isValid = false;
-            if (!int.TryParse(properties[4], out int difficulty))
-                isValid = false;
-            if (string.IsNullOrWhiteSpace(properties[5]))
-                isValid = false;
-            if (!DateTime.TryParse(properties[7], out DateTime changedAtUtc))
-                isValid = false;
-
-            return isValid;
-        }
-
     }
 }

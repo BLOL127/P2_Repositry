@@ -56,7 +56,7 @@ namespace RateMyRecipe
                     case "0":
                         Console.WriteLine("Program wird beendet.");
                         return;
-                
+
 
                     default:
                         Console.WriteLine("Ungültige Eingabe!");
@@ -99,6 +99,11 @@ namespace RateMyRecipe
 
                 case "3":
                     _actions[1].Execute(_userId);
+                    break;
+
+                case "4":
+                    RatingsFile.Read();
+                    RatingsFile.AddRating(_userId);
                     break;
 
                 case "5":
