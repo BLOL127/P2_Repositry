@@ -90,7 +90,7 @@ namespace RateMyRecipe
 
             foreach (var rating in RatingList)
             {
-                if(rating.RecipeId == idToSearchFor)
+                if (rating.RecipeId == idToSearchFor)
                     Console.WriteLine($"{rating.Describe()}");
             }
         }
@@ -99,7 +99,7 @@ namespace RateMyRecipe
         {
             Read();
 
-            foreach(var rating in RatingList)
+            foreach (var rating in RatingList)
             {
                 Console.WriteLine($"{rating.Describe()}");
             }
@@ -126,7 +126,7 @@ namespace RateMyRecipe
             string review;
             int ownCookingTime;
 
-            if(_amountOfRatings >= 3)
+            if (_amountOfRatings >= 3)
             {
                 Console.WriteLine("Sie können nicht mehr als 3 Bewertungen machen.");
                 return;
@@ -228,7 +228,7 @@ namespace RateMyRecipe
                     Write();
 
                     Console.WriteLine("Bewertung gelöscht.");
-                    if(_amountOfRatings > 0)
+                    if (_amountOfRatings > 0)
                         _amountOfRatings--;
 
                     return;
