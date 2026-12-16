@@ -64,6 +64,9 @@ namespace RateMyRecipe
                 }
 
                 Thread.Sleep(500);
+                Console.WriteLine("\nBitte drücke eine Taste um weiterzumachen.");
+                Console.ReadKey();
+                Console.Clear();
             }
         }
 
