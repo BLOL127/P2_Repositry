@@ -100,17 +100,17 @@ namespace RateMyRecipe
 
                 case "4":
                     RatingsFile.Read();
-                    RatingsFile.EditRating(_userId);
+                    RatingsFile.AddRating(_userId);
                     break;
 
                 case "5":
                     RatingsFile.Read();
-                    RatingsFile.DeleteRating(_userId);
+                    RatingsFile.EditRating(_userId);
                     break;
 
                 case "6":
                     RatingsFile.Read();
-                    RatingsFile.AddRating(_userId);
+                    RatingsFile.DeleteRating(_userId);
                     break;
 
                 case "7":
