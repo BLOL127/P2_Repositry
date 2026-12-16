@@ -19,6 +19,3 @@ bf3c4c06-4343-48bc-89fa-6a688fb5d27b;8;3;4;2;Disappointing beef tacos. The meat 
 10f1bc81-448a-4a9e-a6b2-bc5b50c187fc;6;5;5;4;My kids did not like it.;55;20.01.2024 17:26:32
 98ae4334-6c12-4ce8-ae34-0454cac5b68c;14;9;5;4;Chocolate chip cookies were burnt and tasted terrible.;;26.04.2024 23:49:04
 b02b61c4-a3d7-4628-ace6-6fa2fd5166e6;2;2;5;3;Disappointing pancakes. They were too dry and lacked flavor.;12;09.01.2024 16:21:50
-623849a1-7b60-4345-8b0d-8a10d6e73e3a;30;123;1;1;hallo;50;16.12.2026 07:16:42
-fe55a73f-a9f3-4c85-8d8a-8b95ac6018bc;29;123;1;1;20;40;16.12.2026 07:17:12
-2b981579-ec5a-48e2-a7a2-1fa20a7b7d79;20;123;1;1;hallo 2;30;16.12.2026 07:17:44

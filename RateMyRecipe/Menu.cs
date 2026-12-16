@@ -71,7 +71,7 @@ namespace RateMyRecipe
         {
             Console.WriteLine("\n===== Bewertungen =====");
             Console.WriteLine("1 - Eigene Bewertungen anzeigen");
-            Console.WriteLine("2 - Alle Bewertungen anzeigen");
+            Console.WriteLine("2 - Bewertungen eines Rezepts anzeigen");
             Console.WriteLine("3 - Bewertungsdetails anzeigen");
             Console.WriteLine("4 - Bewertung hinzufügen");
             Console.WriteLine("5 - Bewertung bearbeiten");
@@ -91,16 +91,11 @@ namespace RateMyRecipe
 
                 case "2":
                     RatingsFile.Read();
-                    RatingsFile.ListAllRatings();
+                    RatingsFile.ListAllRatingsWithId();
                     break;
 
                 case "3":
                     _actions[1].Execute(_userId);
-                    break;
-
-                case "4":
-                    RatingsFile.Read();
-                    RatingsFile.AddRating(_userId);
                     break;
 
                 case "5":

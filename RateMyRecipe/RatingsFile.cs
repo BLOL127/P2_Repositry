@@ -68,11 +68,38 @@ namespace RateMyRecipe
             }
         }
 
+        public static void ListAllRatingsWithId()
+        {
+            int idToSearchFor;
+            bool validInput;
+            Console.Write("Bitte geben Sie die ID des Rezeptes ein, von dem Sie die Bewertungen sehen wollen: ");
+            do
+            {
+                validInput = int.TryParse(Console.ReadLine()!, out idToSearchFor);
+
+                if (!validInput || !RecipeFile.ContainsId(idToSearchFor))
+                {
+                    Console.WriteLine("Ein Rezept mit dieser ID existiert nicht.");
+                    return;
+                }
+
+            } while (!validInput || idToSearchFor < 0);
+
+
+            Read();
+
+            foreach (var rating in RatingList)
+            {
+                if(rating.RecipeId == idToSearchFor)
+                    Console.WriteLine($"{rating.Describe()}");
+            }
+        }
+
         public static void ListAllRatings()
         {
             Read();
 
-            foreach (var rating in RatingList)
+            foreach(var rating in RatingList)
             {
                 Console.WriteLine($"{rating.Describe()}");
             }
