@@ -201,6 +201,7 @@ namespace RateMyRecipe
                     Write();
 
                     Console.WriteLine("Bewertung gelöscht.");
+                    AmountOfRatings--;
                     return;
                 }
             }
