@@ -230,7 +230,7 @@ Unbeachtet die Ausgabe schon in ein sehr ähnlichen Format gemacht.
 ````
 
 #### Vertiefung
-- V2:
+- V2: Oliver
 ````
 Alle Bewertungen werden gelesen, nur die welche die eingegebene ID besitzen werden ausgegeben.
 ````
