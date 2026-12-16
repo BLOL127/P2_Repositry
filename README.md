@@ -59,6 +59,12 @@ Die Koch-Plattform „RateMyRecipe“ benötigt das Bewertungsmodul ihrer Rezept
     ````
 ### Programstart und Menü
 - B3: Am Schluss gemeinsam Releasen 
+
+Status: Abgeschlossen
+````
+Kann als .zip-Datei auf Github heruntergeladen werden. Es wurde als .zip veröffentlicht damit recipes.txt & ratings.txt
+mit der .exe heruntergeladen werden.
+````
 - B4: Furkan 
  
  Status: abgeschlossen
@@ -220,17 +226,23 @@ Die Statistik kann über den Menüpunkt 11 – Statistik anzeigen aufgerufen wer
 
 #### Bonus
 - X1: Oliver
+
+Status: Abgeschlossen
 ````
 Bei AddRating wird eine _amountOfRatings um +1 erhöht, bei drei ist das hinzufügen nicht möglich.
 Beim Löschen um -1 gesenkt. Editieren von Bewertungen ist davon aber unbetroffen.
 ````
 - X3: Oliver
+
+Status: Abgeschlossen
 ````
 Unbeachtet die Ausgabe schon in ein sehr ähnlichen Format gemacht.
 ````
 
 #### Vertiefung
 - V2: Oliver
+
+Status: Abgeschlossen
 ````
 Alle Bewertungen werden gelesen, nur die welche die eingegebene ID besitzen werden ausgegeben.
 ````
