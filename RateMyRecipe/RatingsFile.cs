@@ -403,6 +403,35 @@ namespace RateMyRecipe
             Write();
         }
 
+        public static void SortByNewest()
+        {
+            Read();
+
+            for (int i = 0; i < RatingList.Count - 1; i++)
+            {
+                int tempBestIndex = i;
+
+                for (int j = i + 1; j < RatingList.Count; j++)
+                {
+                    if (RatingList[j].ChangedAtUtc > RatingList[tempBestIndex].ChangedAtUtc)
+                        tempBestIndex = j;
+                }
+
+                if (i != tempBestIndex)
+                {
+                    Rating a = RatingList[i];
+                    Rating b = RatingList[tempBestIndex];
+
+                    Swap<Rating>(ref a, ref b);
+
+                    RatingList[i] = a;
+                    RatingList[tempBestIndex] = b;
+                }
+            }
+
+            Write();
+        }
+
         public static string ToCsvLine(Rating rating)
         {
             string csvLine = $"{rating.Id};{rating.RecipeId};{rating.UserId};{rating.Quality.Value};{rating.Difficulty.Value};{rating.Review};{rating.CookingTime};{rating.ChangedAtUtc}";

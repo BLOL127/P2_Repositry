@@ -79,7 +79,7 @@ namespace RateMyRecipe
             Console.WriteLine("4 - Bewertung hinzufügen");
             Console.WriteLine("5 - Bewertung bearbeiten");
             Console.WriteLine("6 - Bewertung löschen");
-            Console.WriteLine("7 - Bewertungen nach Qualität ausgeben");
+            Console.WriteLine("7 - Bewertungen sotieren");
 
 
             string choice = Console.ReadLine() ?? "";
@@ -112,8 +112,7 @@ namespace RateMyRecipe
                     break;
 
                 case "7":
-                    RatingsFile.SortByQuality();
-                    RatingsFile.ListAllRatings();
+                    OpenSortMenu();
                     break;
 
                 default:
@@ -179,6 +178,32 @@ namespace RateMyRecipe
 
                 case "2":
                     RatingsFile.ShowHistory();
+                    break;
+
+                default:
+                    Console.Clear();
+                    return;
+            }
+        }
+
+        private void OpenSortMenu()
+        {
+            Console.WriteLine("\n===== Sotieren =====");
+            Console.WriteLine("1 - Nach Qualität sotieren");
+            Console.WriteLine("2 - Nach Datum sotieren");
+
+            string choice = Console.ReadLine() ?? "";
+
+            Console.WriteLine();
+
+            switch (choice)
+            {
+                case "1":
+                    RatingsFile.SortByQuality();
+                    break;
+
+                case "2":
+                    RatingsFile.SortByNewest();
                     break;
 
                 default:
