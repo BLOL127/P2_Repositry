@@ -236,40 +236,34 @@ namespace RateMyRecipe
 
         public static void UndoLastChange()
         {
-            if (!_undoActions.TryPop(out string action))
+            if (_undoActions.Count == 0 || !_recipeUndoStack.TryPop(out Recipe oldRecipe))
             {
-                Console.WriteLine("Keine Rezeptaktion zum Rückgängigmachen vorhanden.");
+                Console.WriteLine("Es gibt keine Rezeptänderung zum Rückgängigmachen.");
                 return;
             }
 
-            if (!_recipeUndoStack.TryPop(out Recipe previousRecipe))
-            {
-                Console.WriteLine("Kein Rezept-Snapshot vorhanden.");
-                return;
-            }
+            string action = _undoActions.Pop();
 
             for (int i = 0; i < RecipeList.Count; i++)
             {
-                if (RecipeList[i].RecipeId == previousRecipe.RecipeId)
+                if (RecipeList[i].RecipeId == oldRecipe.RecipeId)
                 {
                     if (action == "Added")
                     {
                         RecipeList.RemoveAt(i);
-                        AddHistory($"Hinzufügen von Rezept {previousRecipe.RecipeId} rückgängig gemacht.");
                     }
                     else if (action == "Edited")
                     {
-                        RecipeList[i] = previousRecipe;
-                        AddHistory($"Bearbeiten von Rezept {previousRecipe.RecipeId} rückgängig gemacht.");
+                        RecipeList[i] = oldRecipe;
                     }
 
                     Write();
-                    Console.WriteLine("Rezeptaktion rückgängig gemacht.");
+                    Console.WriteLine("Die letzte Rezeptänderung wurde rückgängig gemacht.");
                     return;
                 }
             }
 
-            Console.WriteLine("Das Rezept wurde nicht gefunden.");
+            Console.WriteLine("Das Rezept konnte nicht gefunden werden.");
         }
 
         public static string ToCsvLine(Recipe recipe)

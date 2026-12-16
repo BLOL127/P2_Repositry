@@ -8,6 +8,7 @@ namespace RateMyRecipe
 
         public void Execute(int userId)
         {
+            RecipeFile.UndoLastChange();
             RatingsFile.UndoLastChange(userId);
         }
     }
