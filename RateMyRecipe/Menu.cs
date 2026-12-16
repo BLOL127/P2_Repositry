@@ -101,6 +101,11 @@ namespace RateMyRecipe
                     _actions[1].Execute(_userId);
                     break;
 
+                case "4":
+                    RatingsFile.Read();
+                    RatingsFile.AddRating(_userId);
+                    break;
+
                 case "5":
                     RatingsFile.Read();
                     RatingsFile.EditRating(_userId);
