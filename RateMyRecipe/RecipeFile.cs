@@ -7,7 +7,7 @@ namespace RateMyRecipe
 {
     public static class RecipeFile
     {
-        private static readonly string _path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "recipes.txt");
+        private static readonly string _path = Path.Combine(AppContext.BaseDirectory, "recipes.txt");
         public static List<Recipe> RecipeList = new List<Recipe>();
         private static readonly string CsvFormat = "recipe_id;title;cooking_time;serving_size";
 

@@ -8,6 +8,12 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<InternalsVisibleTo Include="RateMyRecipe.Tests" />
+		<Content Include="recipes.txt">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+		<Content Include="ratings.txt">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
 	</ItemGroup>
 
 </Project>
