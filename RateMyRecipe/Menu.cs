@@ -104,6 +104,7 @@ namespace RateMyRecipe
                 case "4":
                     RatingsFile.Read();
                     RatingsFile.AddRating(_userId);
+                   
                     break;
 
                 case "5":
