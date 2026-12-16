@@ -56,7 +56,7 @@ namespace RateMyRecipe
                     case "0":
                         Console.WriteLine("Program wird beendet.");
                         return;
-                
+
 
                     default:
                         Console.WriteLine("Ungültige Eingabe!");

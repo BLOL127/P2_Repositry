@@ -1,16 +1,27 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
-using System.Text;
-using System.Threading.Channels;
+using System.IO;
 
 namespace RateMyRecipe
 {
     public static class RecipeFile
     {
-        private static readonly string _path = Path.Combine(AppContext.BaseDirectory, "recipes.txt");
+        private static readonly string _path =
+            Path.Combine(AppContext.BaseDirectory, "recipes.txt");
+
+        private static readonly string _csvFormat =
+            "recipe_id;title;cooking_time;serving_size";
+
         public static List<Recipe> RecipeList = new List<Recipe>();
-        private static UndoStack<Recipe> _recipeUndoStack = new UndoStack<Recipe>();
-        private static readonly string CsvFormat = "recipe_id;title;cooking_time;serving_size";
+
+        private static UndoStack<Recipe> _recipeUndoStack =
+            new UndoStack<Recipe>();
+
+        private static Stack<string> _undoActions = new Stack<string>();
+
+        private const int MaxHistory = 5;
+        private static Queue<string> _history = new Queue<string>();
 
         public static void Read()
         {
@@ -19,11 +30,11 @@ namespace RateMyRecipe
 
             RecipeList.Clear();
 
-            StreamReader sr = new StreamReader(_path);
-            int counter = 0;
-            using (sr)
+            using (StreamReader sr = new StreamReader(_path))
             {
-                sr.ReadLine(); //Überspringt die Kopfzeile (Formatierungsangabe)
+                sr.ReadLine();
+
+                int counter = 0;
 
                 while (!sr.EndOfStream)
                 {
@@ -35,37 +46,27 @@ namespace RateMyRecipe
                         Console.ForegroundColor = ConsoleColor.Red;
                         Console.WriteLine($"{counter}. Zeile war ungültig; Übersprungen.");
                         Console.ResetColor();
-                        continue;
                     }
-
                 }
             }
         }
 
         public static void Write()
         {
-            if (!File.Exists(_path))
-                throw new FileNotFoundException($"{_path} was not found!");
-
-            StreamWriter sw = new StreamWriter(_path);
-
-            using (sw)
+            using (StreamWriter sw = new StreamWriter(_path))
             {
-                sw.WriteLine(CsvFormat);
+                sw.WriteLine(_csvFormat);
 
-                foreach (var recipe in RecipeList)
-                {
+                foreach (Recipe recipe in RecipeList)
                     sw.WriteLine(ToCsvLine(recipe));
-                }
             }
-
         }
 
         public static bool ContainsId(int id)
         {
-            foreach (var recipe in RecipeList)
+            foreach (Recipe recipe in RecipeList)
             {
-                if (id == recipe.RecipeId)
+                if (recipe.RecipeId == id)
                     return true;
             }
 
@@ -74,73 +75,8 @@ namespace RateMyRecipe
 
         public static void ListAllRecipes()
         {
-            foreach (var recipe in RecipeList)
-            {
+            foreach (Recipe recipe in RecipeList)
                 Console.WriteLine(recipe.Describe());
-            }
-        }
-
-        public static void EditRecipe()
-        {
-            int id;
-            bool validInput;
-
-            Console.Write("Bitte geben Sie die ID des Rezepts ein: ");
-            validInput = int.TryParse(Console.ReadLine()!, out id);
-
-            if (!validInput)
-            {
-                Console.WriteLine("Bitte geben Sie eine Zahl ein, die größer als 0 ist.");
-                return;
-            }
-
-
-            if (!ContainsId(id))
-                return;
-
-            string userInput;
-            string newTitle;
-            int newCookingTime = 0;
-            int newServingSize = 0;
-
-            Console.WriteLine("Bitte geben Sie den neuen Titel des Rezepts ein. Bei leerer Eingabe bleibt der Titel gleich.");
-            newTitle = Console.ReadLine()!;
-
-            Console.WriteLine("Bitte geben Sie die neue Kochzeit ein. Bei leerer Eingabe bleibt die Kochzeit gleich.");
-            do
-            {
-                userInput = Console.ReadLine()!;
-                if (string.IsNullOrWhiteSpace(userInput))
-                    break;
-
-            } while (!int.TryParse(userInput, out newCookingTime) && newCookingTime > 0);
-
-            Console.WriteLine("Bitte geben Sie die neue Portionsgröße ein. Bei leerer Eingabe bleibt die Portionsgröße gleich.");
-            do
-            {
-                userInput = Console.ReadLine()!;
-                if (string.IsNullOrWhiteSpace(userInput))
-                    break;
-
-            } while (!int.TryParse(userInput, out newServingSize) && newServingSize > 0);
-
-            foreach (var recipe in RecipeList)
-            {
-                if (id == recipe.RecipeId)
-                {
-                    _recipeUndoStack.Push(recipe.Clone());
-                    if (!string.IsNullOrWhiteSpace(newTitle))
-                        recipe.Title = newTitle;
-                    if (newCookingTime != 0)
-                        recipe.CookingTime = newCookingTime;
-                    if (newServingSize != 0)
-                        recipe.ServingSize = newServingSize;
-                    RatingsFile.RegisterRecipeEdit();
-                    break;
-                }
-            }
-
-            Write();
         }
 
         public static void AddRecipe()
@@ -148,9 +84,10 @@ namespace RateMyRecipe
             string title;
             int cookingTime;
             int servingSize;
-            bool validInput = false;
+            bool validInput;
 
             Console.Write("Bitte geben Sie den Titel Ihres Rezepts ein: ");
+
             do
             {
                 title = Console.ReadLine()!.Trim();
@@ -161,114 +98,231 @@ namespace RateMyRecipe
 
             } while (!validInput);
 
-            Console.Write("Bitte geben Sie die Kochzeit (in Minuten) ein: ");
+            Console.Write("Bitte geben Sie die Kochzeit ein: ");
+
             do
             {
-                validInput = int.TryParse(Console.ReadLine()!, out cookingTime);
+                validInput = int.TryParse(Console.ReadLine(), out cookingTime);
 
-                if (!validInput)
-                    Console.WriteLine("Bitte geben Sie eine Zahl ein, die größer als 0 ist.");
+                if (!validInput || cookingTime <= 0)
+                {
+                    Console.WriteLine("Bitte geben Sie eine Zahl größer als 0 ein.");
+                    validInput = false;
+                }
 
-            } while (!validInput && cookingTime < 0);
+            } while (!validInput);
 
             Console.Write("Bitte geben Sie die Anzahl an Portionen ein: ");
+
             do
             {
-                validInput = int.TryParse(Console.ReadLine()!, out servingSize);
+                validInput = int.TryParse(Console.ReadLine(), out servingSize);
 
-                if (!validInput)
-                    Console.WriteLine("Bitte geben Sie eine Zahl ein, die größer als 0 ist.");
+                if (!validInput || servingSize <= 0)
+                {
+                    Console.WriteLine("Bitte geben Sie eine Zahl größer als 0 ein.");
+                    validInput = false;
+                }
 
-            } while (!validInput && servingSize < 0);
+            } while (!validInput);
 
-            Recipe newRecipe = new Recipe(RecipeList.Count + 1, title, cookingTime, servingSize);
+            int newId = 1;
+
+            foreach (Recipe recipe in RecipeList)
+            {
+                if (recipe.RecipeId >= newId)
+                    newId = recipe.RecipeId + 1;
+            }
+
+            Recipe newRecipe =
+                new Recipe(newId, title, cookingTime, servingSize);
 
             RecipeList.Add(newRecipe);
 
-            RatingsFile.RegisterRecipeAdd(newRecipe.RecipeId);
+            _recipeUndoStack.Push(newRecipe.Clone());
+            _undoActions.Push("Added");
 
+            AddHistory($"Rezept {newId} hinzugefügt.");
 
             Write();
         }
 
-        public static string ToCsvLine(Recipe recipe)
+        public static void EditRecipe()
         {
-            string csvLine = $"{recipe.RecipeId};{recipe.Title};{recipe.CookingTime};{recipe.ServingSize}";
+            Console.Write("Bitte geben Sie die ID des Rezepts ein: ");
 
-            return csvLine;
-        }
-
-        private static bool CanConvertToRecipe(string stringToConvert)
-        {
-            string[] properties = stringToConvert.Split(";");
-
-            if (properties.Length != 4)
-                return false;
-
-            if (!CheckIfValid(properties))
-                return false;
-
-            int id = int.Parse(properties[0]);
-            string title = properties[1];
-            int cookingTime = int.Parse(properties[2]);
-            int servingSize = int.Parse(properties[3]);
-
-            if (ContainsId(id))
-                return false;
-
-            RecipeList.Add(new Recipe(id, title, cookingTime, servingSize));
-
-            return true;
-        }
-
-        private static bool CheckIfValid(string[] properties)
-        {
-            bool isValid = true;
-            if (!int.TryParse(properties[0], out int id))
-                isValid = false;
-            if (string.IsNullOrWhiteSpace(properties[1]))
-                isValid = false;
-            if (!int.TryParse(properties[2], out int cookingTime))
-                isValid = false;
-            if (!int.TryParse(properties[3], out int servingSize))
-                isValid = false;
-
-            return isValid;
-        }
-        public static void UndoLastRecipeEdit()
-        {
-            if (!_recipeUndoStack.TryPop(out Recipe oldRecipe))
+            if (!int.TryParse(Console.ReadLine(), out int id))
             {
-                Console.WriteLine("Es gibt keine Rezeptänderung zum Rückgängigmachen.");
+                Console.WriteLine("Ungültige ID.");
+                return;
+            }
+
+            Recipe? selectedRecipe = null;
+
+            foreach (Recipe recipe in RecipeList)
+            {
+                if (recipe.RecipeId == id)
+                {
+                    selectedRecipe = recipe;
+                    break;
+                }
+            }
+
+            if (selectedRecipe == null)
+            {
+                Console.WriteLine("Rezept nicht gefunden.");
+                return;
+            }
+
+            Console.WriteLine("Bei leerer Eingabe bleibt der alte Wert erhalten.");
+
+            Console.Write("Neuer Titel: ");
+            string newTitle = Console.ReadLine()!;
+
+            Console.Write("Neue Kochzeit: ");
+            string timeInput = Console.ReadLine()!;
+            int newCookingTime = 0;
+
+            if (!string.IsNullOrWhiteSpace(timeInput))
+            {
+                if (!int.TryParse(timeInput, out newCookingTime) ||
+                    newCookingTime <= 0)
+                {
+                    Console.WriteLine("Ungültige Kochzeit.");
+                    return;
+                }
+            }
+
+            Console.Write("Neue Portionsgröße: ");
+            string servingInput = Console.ReadLine()!;
+            int newServingSize = 0;
+
+            if (!string.IsNullOrWhiteSpace(servingInput))
+            {
+                if (!int.TryParse(servingInput, out newServingSize) ||
+                    newServingSize <= 0)
+                {
+                    Console.WriteLine("Ungültige Portionsgröße.");
+                    return;
+                }
+            }
+
+            bool changed = false;
+
+            if (!string.IsNullOrWhiteSpace(newTitle) ||
+                newCookingTime != 0 || newServingSize != 0)
+            {
+                _recipeUndoStack.Push(selectedRecipe.Clone());
+                _undoActions.Push("Edited");
+                changed = true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(newTitle))
+                selectedRecipe.Title = newTitle;
+
+            if (newCookingTime != 0)
+                selectedRecipe.CookingTime = newCookingTime;
+
+            if (newServingSize != 0)
+                selectedRecipe.ServingSize = newServingSize;
+
+            if (changed)
+            {
+                selectedRecipe.ChangedAtUtc = DateTime.UtcNow;
+                AddHistory($"Rezept {id} bearbeitet.");
+                Write();
+            }
+        }
+
+        public static void UndoLastChange()
+        {
+            if (!_undoActions.TryPop(out string action))
+            {
+                Console.WriteLine("Keine Rezeptaktion zum Rückgängigmachen vorhanden.");
+                return;
+            }
+
+            if (!_recipeUndoStack.TryPop(out Recipe previousRecipe))
+            {
+                Console.WriteLine("Kein Rezept-Snapshot vorhanden.");
                 return;
             }
 
             for (int i = 0; i < RecipeList.Count; i++)
             {
-                if (RecipeList[i].RecipeId == oldRecipe.RecipeId)
+                if (RecipeList[i].RecipeId == previousRecipe.RecipeId)
                 {
-                    RecipeList[i] = oldRecipe;
+                    if (action == "Added")
+                    {
+                        RecipeList.RemoveAt(i);
+                        AddHistory($"Hinzufügen von Rezept {previousRecipe.RecipeId} rückgängig gemacht.");
+                    }
+                    else if (action == "Edited")
+                    {
+                        RecipeList[i] = previousRecipe;
+                        AddHistory($"Bearbeiten von Rezept {previousRecipe.RecipeId} rückgängig gemacht.");
+                    }
+
                     Write();
-                    Console.WriteLine("Die letzte Rezeptänderung wurde rückgängig gemacht.");
+                    Console.WriteLine("Rezeptaktion rückgängig gemacht.");
                     return;
                 }
             }
 
-            Console.WriteLine("Das Rezept konnte nicht gefunden werden.");
+            Console.WriteLine("Das Rezept wurde nicht gefunden.");
         }
-        public static void UndoLastRecipeAdd()
+
+        public static string ToCsvLine(Recipe recipe)
         {
-            if (RecipeList.Count == 0)
+            return $"{recipe.RecipeId};{recipe.Title};{recipe.CookingTime};{recipe.ServingSize}";
+        }
+
+        private static bool CanConvertToRecipe(string line)
+        {
+            string[] properties = line.Split(';');
+
+            if (properties.Length != 4)
+                return false;
+
+            if (!int.TryParse(properties[0], out int id))
+                return false;
+
+            if (string.IsNullOrWhiteSpace(properties[1]))
+                return false;
+
+            if (!int.TryParse(properties[2], out int cookingTime))
+                return false;
+
+            if (!int.TryParse(properties[3], out int servingSize))
+                return false;
+
+            if (ContainsId(id))
+                return false;
+
+            RecipeList.Add(new Recipe(id, properties[1], cookingTime, servingSize));
+            return true;
+        }
+
+        public static void ShowHistory()
+        {
+            Console.WriteLine("===== Rezeptverlauf =====");
+
+            if (_history.Count == 0)
             {
-                Console.WriteLine("Kein Rezept zum Entfernen vorhanden.");
+                Console.WriteLine("Noch keine Aktionen vorhanden.");
                 return;
             }
 
-            RecipeList.RemoveAt(RecipeList.Count - 1);
+            foreach (string action in _history)
+                Console.WriteLine(action);
+        }
 
-            Write();
+        private static void AddHistory(string action)
+        {
+            _history.Enqueue(action);
 
-            Console.WriteLine("Hinzufügen des Rezepts rückgängig gemacht.");
+            if (_history.Count > MaxHistory)
+                _history.Dequeue();
         }
     }
 }
