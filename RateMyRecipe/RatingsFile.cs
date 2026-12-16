@@ -18,7 +18,7 @@ namespace RateMyRecipe
         private static Stack<string> _undoOrder = new Stack<string>();
         private const int MaxHistory = 5;
         private static Queue<string> _history = new Queue<string>();
-        private static int AmountOfRatings = 0;
+        private static int _amountOfRatings = 0;
         public static void Read()
         {
             if (!File.Exists(_path))
@@ -126,7 +126,7 @@ namespace RateMyRecipe
             string review;
             int ownCookingTime;
 
-            if(AmountOfRatings >= 3)
+            if(_amountOfRatings >= 3)
             {
                 Console.WriteLine("Sie können nicht mehr als 3 Bewertungen machen.");
                 return;
@@ -197,7 +197,7 @@ namespace RateMyRecipe
             _undoStack.Push(newRating.Clone());
             _undoOrder.Push("RatingAdded");
             AddHistory($"Bewertung für Rezept {recipteId} hinzugefügt.");
-            AmountOfRatings++;
+            _amountOfRatings++;
 
             Write();
         }
@@ -228,7 +228,9 @@ namespace RateMyRecipe
                     Write();
 
                     Console.WriteLine("Bewertung gelöscht.");
-                    AmountOfRatings--;
+                    if(_amountOfRatings > 0)
+                        _amountOfRatings--;
+
                     return;
                 }
             }
