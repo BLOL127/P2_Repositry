@@ -138,8 +138,8 @@ Testergebnis:
 
 Status: abgeschlossen
 ````
-Die Methode SortByQuality() sotiert alle aktuellen Bewertungen und sotiert sie mithilfe von Swap<T>(ref a, ref b)
-und schreibt die sotierten Bewertungen zurück in ratings.txt
+Nutzer kann selbst auswählen ob nach Qualität oder Datum sotiert werden soll.
+Beide Arten sind eigene Methoden SortByQuality(), SortByNewest() -> beide nutzen Swap<T>(ref a, ref b)
 ````
 - B9: Furkan
 
@@ -214,6 +214,25 @@ Es werden die Bewertungen aller Benutzer berücksichtigt.
 Die Statistik wird bei jedem Aufruf neu berechnet. Dadurch werden neu hinzugefügte und gelöschte Bewertungen automatisch berücksichtigt.
 
 Die Statistik kann über den Menüpunkt 11 – Statistik anzeigen aufgerufen werden.
+````
+
+### Bonus & Vertiefung
+
+#### Bonus
+- X1: Oliver
+````
+Bei AddRating wird eine _amountOfRatings um +1 erhöht, bei drei ist das hinzufügen nicht möglich.
+Beim Löschen um -1 gesenkt. Editieren von Bewertungen ist davon aber unbetroffen.
+````
+- X3: Oliver
+````
+Unbeachtet die Ausgabe schon in ein sehr ähnlichen Format gemacht.
+````
+
+#### Vertiefung
+- V2: Oliver
+````
+Alle Bewertungen werden gelesen, nur die welche die eingegebene ID besitzen werden ausgegeben.
 ````
 
 ### Integration 
